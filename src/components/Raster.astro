@@ -1,0 +1,84 @@
+---
+/**
+ * 成果时间轴：仿照神经元放电的脉冲串记录。
+ * 每个研究方向是一条通道，每项成果是一次放电，论文幅值高，专利与软著幅值低。
+ */
+import { siteConfig } from '../config/site';
+import { CATEGORY, fullDate, outputs, ym } from '../lib/content';
+
+const day = (d?: string) => Date.parse(`${fullDate(d)}T00:00:00Z`) / 864e5;
+/** 有方向也有日期的成果才能画在时间轴上 */
+const dated = outputs.filter((o) => o.data.researchArea && o.data.date);
+const years = dated.map((o) => o.data.year!);
+const y0 = Math.min(...years);
+const y1 = Math.max(...years) + 1;
+const t0 = day(`${y0}-01-01`);
+const t1 = day(`${y1}-01-01`);
+const W = 1200;
+const H = 92;
+const BASE = 66;
+const x = (d?: string) => ((day(d) - t0) / (t1 - t0)) * W;
+const noise = (i: number, s: number) => { const v = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return v - Math.floor(v) - 0.5; };
+
+const rows = siteConfig.researchAreas.map((area, r) => {
+  const hits = dated.filter((o) => o.data.researchArea === area.id).map((o) => ({ o: o.data, x: x(o.data.date) })).sort((a, b) => a.x - b.x);
+  // 静息基线：轻微噪声
+  let d = `M0 ${BASE}`;
+  for (let i = 1; i <= 240; i++) d += `L${((i / 240) * W).toFixed(0)} ${(BASE + noise(i, r) * 3.4).toFixed(1)}`;
+  const spikes = hits.map(({ o, x }) => {
+    const h = o.category === 'paper' ? 56 : 32;
+    return { o, x, d: `M${(x - 15).toFixed(1)} ${BASE}L${(x - 6).toFixed(1)} ${BASE - 3}L${x.toFixed(1)} ${BASE - h}L${(x + 5).toFixed(1)} ${BASE + 13}L${(x + 11).toFixed(1)} ${BASE + 5}L${(x + 19).toFixed(1)} ${BASE}` };
+  });
+  return { area, d, spikes };
+});
+const ticks = Array.from({ length: y1 - y0 }, (_, i) => ({ y: y0 + i, left: (x(`${y0 + i}-01-01`) / W) * 100 }));
+---
+
+<div class="raster" role="group" aria-label="成果时间轴，按研究方向分行">
+  {rows.map(({ area, d, spikes }) => (
+    <div class="grid grid-cols-[3.25rem_1fr] items-center gap-x-2 sm:grid-cols-[7.5rem_1fr]">
+      <button type="button" data-area-row={area.id} class="flex items-baseline gap-3 text-left text-mute transition-colors hover:text-pos aria-pressed:text-pos" aria-pressed="false" title={`只看${area.title}`}>
+        <span class="min-w-[2rem] text-[1.1875rem] leading-none">{area.unit.symbol}</span>
+        <span class="hidden text-note sm:inline">{area.unit.role}</span>
+      </button>
+      <div class="relative">
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" class="block h-[4.25rem] w-full overflow-visible lg:h-[5.75rem]" aria-hidden="true">
+          <path d={d} class="base" />
+          {spikes.map((s) => <path d={s.d} class="spike" data-spike={s.o.outputId} />)}
+        </svg>
+        {spikes.map((s) => (
+          <a
+            href={`#${s.o.outputId}`}
+            data-hit={s.o.outputId}
+            class="group/h absolute inset-y-0 w-6 -translate-x-1/2"
+            style={`left:${((s.x / W) * 100).toFixed(2)}%`}
+            aria-label={`${ym(s.o.date)} ${CATEGORY[s.o.category].label}：${s.o.title}`}
+          >
+            <span class:list={['pointer-events-none absolute bottom-full z-20 hidden w-64 rounded-[3px] bg-ink px-4 py-3 text-tag text-ground group-hover/h:block group-focus-visible/h:block', s.x > W * 0.72 ? 'right-0' : s.x < W * 0.2 ? 'left-0' : 'left-1/2 -translate-x-1/2']}>
+              <span class="block font-mono opacity-70">{ym(s.o.date)} {s.o.venueShort ?? CATEGORY[s.o.category].label}</span>
+              <span class="mt-1 block">{s.o.title}</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  ))}
+  <div class="grid grid-cols-[3.25rem_1fr] gap-x-2 sm:grid-cols-[7.5rem_1fr]">
+    <span></span>
+    <div class="rule-t relative h-8">
+      {ticks.map((t) => (
+        <span class="absolute top-0 min-h-[0.5rem] whitespace-nowrap border-l border-[var(--rule)] pl-1 pt-1.5 text-tag text-faint sm:pl-2" style={`left:${t.left.toFixed(2)}%`}>
+          {/* 窄屏放不下每一年，隔年标注，保留最近一年 */}
+          <span class:list={[(y1 - 1 - t.y) % 2 === 1 && 'max-sm:hidden']}>{t.y}</span>
+        </span>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .base { fill: none; stroke: rgb(var(--c-ink)); stroke-opacity: 0.3; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .spike { fill: rgb(var(--c-ground)); stroke: rgb(var(--c-ink)); stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: stroke 0.2s, opacity 0.3s; }
+  .spike[data-dim] { opacity: 0.16; }
+  .spike[data-hot] { stroke: rgb(var(--c-pos)); fill: rgb(var(--c-pos) / 0.28); }
+</style>

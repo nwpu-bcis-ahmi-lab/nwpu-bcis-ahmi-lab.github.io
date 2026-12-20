@@ -1,0 +1,45 @@
+---
+/**
+ * 视频入口。填写了 B 站 BV 号（或 mp4 地址，含 OSS）才会出现在正式站点上；
+ * 开发模式下未填写的条目会显示“待接入”，提示该改哪个文件。
+ */
+import Icon from './Icon.astro';
+
+export interface Props {
+  title: string;
+  bvid?: string;
+  url?: string;
+  poster?: string;
+  desc?: string;
+  duration?: string;
+  /** 未接入时提示的数据文件 */
+  source: string;
+  label?: string;
+  class?: string;
+}
+const { title, bvid, url, poster, desc, duration, source, label = '播放视频', class: className = 'go' } = Astro.props;
+const ready = Boolean(bvid || url);
+---
+
+{
+  (ready || import.meta.env.DEV) && (
+    <button
+      type="button"
+      class={className}
+      data-video
+      data-title={title}
+      data-bvid={bvid || undefined}
+      data-url={url || undefined}
+      data-poster={poster || undefined}
+      data-desc={desc}
+      data-source={ready ? undefined : source}
+    >
+      <Icon name="play" class="h-4 w-4" />
+      <span>
+        {label}
+        {ready && duration && <span class="font-mono text-tag">（{duration}）</span>}
+        {!ready && <span class="text-faint">（待接入）</span>}
+      </span>
+    </button>
+  )
+}

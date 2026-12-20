@@ -1,0 +1,53 @@
+---
+/** 系统的交互示意。数据均为浏览器内实时模拟，用来解释原理，不代表实测结果 */
+export interface Props {
+  type: 'shared-control';
+}
+const { type } = Astro.props;
+---
+
+<figure class="demo" data-demo={type}>
+  <div class="relative overflow-hidden rounded-[3px] bg-raise/60">
+    <canvas class="block h-[32rem] w-full md:h-[34rem]" role="img" aria-label="两辆车在同一条弯道上行驶的模拟：一辆直接执行脑电指令，另一辆由共享控制把关"></canvas>
+  </div>
+
+  <div class="grid items-start gap-x-10 gap-y-5 pt-5 md:grid-cols-2">
+    <label class="block">
+      <span class="flex justify-between text-note"><span>脑电指令识别准确率</span><span data-accuracy class="font-mono">88%</span></span>
+      <input type="range" name="accuracy" min="70" max="100" value="88" aria-label="脑电指令识别准确率" />
+    </label>
+    <figcaption class="text-note text-mute md:text-right">
+      <span data-note aria-live="polite" class="text-ink"></span>
+      <span class="mt-1.5 flex flex-wrap gap-x-6 gap-y-1 text-tag md:justify-end">
+        <span class="inline-flex items-center gap-2"><i class="h-0.5 w-5 bg-neg"></i>直接脑控</span>
+        <span class="inline-flex items-center gap-2"><i class="h-0.5 w-5 bg-pos"></i>共享控制</span>
+        <span class="text-faint">原理示意，数据为模拟</span>
+      </span>
+    </figcaption>
+  </div>
+</figure>
+
+<style>
+  input[type='range'] { appearance: none; width: 100%; height: 2rem; background: transparent; cursor: pointer; }
+  input[type='range']::-webkit-slider-runnable-track { height: 1px; background: rgb(var(--c-ink) / 0.4); }
+  input[type='range']::-moz-range-track { height: 1px; background: rgb(var(--c-ink) / 0.4); }
+  input[type='range']::-webkit-slider-thumb { appearance: none; width: 1.25rem; height: 1.25rem; margin-top: -0.6rem; border-radius: 999px; background: rgb(var(--c-pos)); transition: transform 0.2s; }
+  input[type='range']::-moz-range-thumb { width: 1.25rem; height: 1.25rem; border: 0; border-radius: 999px; background: rgb(var(--c-pos)); }
+  input[type='range']:hover::-webkit-slider-thumb { transform: scale(1.2); }
+</style>
+
+<script>
+  const LOAD: Record<string, () => Promise<{ mount(root: HTMLElement): unknown }>> = {
+    'shared-control': () => import('../scripts/demos/drive'),
+  };
+  // 接近视口时才加载对应示意的代码
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      io.unobserve(e.target);
+      const el = e.target as HTMLElement;
+      LOAD[el.dataset.demo!]?.().then((m) => m.mount(el)).catch((err) => console.warn('[demo]', err));
+    }
+  }, { rootMargin: '600px 0px' });
+  document.querySelectorAll('[data-demo]').forEach((el) => io.observe(el));
+</script>

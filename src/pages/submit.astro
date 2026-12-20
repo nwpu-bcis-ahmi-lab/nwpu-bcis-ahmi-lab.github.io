@@ -1,0 +1,131 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FormField from '../components/FormField.astro';
+import Icon from '../components/Icon.astro';
+import { siteConfig } from '../config/site';
+import { activities, members, outputs, splitName, systems } from '../lib/content';
+import { FORMS, type Kind } from '../lib/forms';
+
+const KINDS: { k: Kind; label: string }[] = [
+  { k: 'member', label: '个人资料' },
+  { k: 'output', label: '科研成果' },
+  { k: 'activity', label: '会议活动' },
+];
+const pack = (list: { id: string; data: object; body?: string }[]) =>
+  list.map((e) => ({ file: e.id, data: e.data, body: (e.body ?? '').trim() }));
+const store = { member: pack(members), output: pack(outputs), activity: pack(activities), repo: siteConfig.github };
+const json = JSON.stringify(store).replace(/</g, '\\u003c');
+
+// 自动汇总还缺的资料，方便认领
+interface Todo {
+  text: string;
+  href?: string;
+  note?: string;
+}
+const noVideo = (d: { videoBvid?: string; videoUrl?: string }) => !d.videoBvid && !d.videoUrl;
+const todo: { title: string; items: Todo[] }[] = [
+  {
+    title: '还没有照片的成员',
+    items: members.filter((m) => !m.data.avatar).map((m) => ({ text: m.data.name, href: `?type=member&id=${m.id}` })),
+  },
+  {
+    title: '还没有接入的视频',
+    items: [
+      ...systems.filter((s) => noVideo(s.data)).map((s) => ({ text: splitName(s.data.title).name, note: `src/content/showcase/${s.id}.md` })),
+      ...outputs.filter((o) => o.data.videoTitle && noVideo(o.data)).map((o) => ({ text: o.data.videoTitle!, href: `?type=output&id=${o.id}` })),
+      ...activities.filter((a) => a.data.videoTitle && noVideo(a.data)).map((a) => ({ text: a.data.videoTitle!, href: `?type=activity&id=${a.id}` })),
+    ],
+  },
+  {
+    title: '还没有配图的成果',
+    items: outputs.filter((o) => !o.data.cover).map((o) => ({ text: o.data.title, href: `?type=output&id=${o.id}` })),
+  },
+].filter((t) => t.items.length);
+---
+
+<BaseLayout title="成员填报" description="课题组成员更新个人资料、登记论文专利与会议活动的表单，生成可直接合入仓库的更新包。">
+  <section class="wrap pt-32 lg:pt-40">
+    <h1 class="font-song text-page">成员填报</h1>
+    <ol class="mt-8 max-w-[38rem] list-decimal space-y-1.5 pl-5 text-body text-mute marker:font-mono marker:text-faint">
+      <li>在下面填写，或载入已有条目修改。</li>
+      <li>下载更新包发给网站负责人，或者直接在 GitHub 提交审核。</li>
+      <li>负责人合并后，网站自动重新构建，相关成员的主页会一起更新。</li>
+    </ol>
+  </section>
+
+  <section class="wrap grid items-start gap-x-14 gap-y-12 pt-16 lg:grid-cols-12 lg:pt-24" data-submit>
+    <div class="min-w-0 lg:col-span-7">
+      <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+        <div class="flex gap-x-7" role="tablist" aria-label="填报类型">
+          {KINDS.map(({ k, label }, i) => (
+            <button type="button" role="tab" class="tab !text-body" data-kind={k} id={`tab-${k}`} aria-controls={`form-${k}`} aria-selected={i === 0 ? 'true' : 'false'}>{label}</button>
+          ))}
+        </div>
+        <label class="w-full sm:w-64"><span class="sr-only">载入已有条目</span><select class="field" data-load></select></label>
+      </div>
+
+      {KINDS.map(({ k }, i) => (
+        <form id={`form-${k}`} data-form={k} role="tabpanel" aria-labelledby={`tab-${k}`} hidden={i > 0} class="mt-8" novalidate onsubmit="return false">
+          {k === 'output' && (
+            <div class="mb-12 rounded-[3px] bg-raise p-5">
+              <label for="bib" class="text-note text-ink">粘贴 BibTeX 自动填写</label>
+              <textarea id="bib" rows="4" class="field mt-3 !bg-ground font-mono !text-tag" placeholder="@article{...}" spellcheck="false"></textarea>
+              <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+                <button type="button" data-bib class="btn-line !h-10 !px-5 !text-note">识别并填入</button>
+                <span class="text-tag text-faint">会按英文名自动匹配组内作者，并保持署名顺序。</span>
+              </div>
+            </div>
+          )}
+          {FORMS[k].map((g) => (
+            <fieldset class="mb-14 min-w-0">
+              <legend class="font-song mb-5 text-head">{g.title}</legend>
+              <div class="grid items-end gap-x-5 gap-y-6 sm:grid-cols-12">
+                {g.fields.map((f) => <FormField field={f} form={k} />)}
+              </div>
+            </fieldset>
+          ))}
+        </form>
+      ))}
+    </div>
+
+    <aside class="min-w-0 lg:sticky lg:top-24 lg:col-span-5" aria-label="生成的数据文件">
+      <div class="flex items-baseline justify-between gap-4">
+        <p data-file class="min-w-0 truncate font-mono text-tag text-mute"></p>
+        <p data-state class="shrink-0 text-tag text-faint"></p>
+      </div>
+      <pre class="mt-3 max-h-[46svh] overflow-auto rounded-[3px] bg-raise p-5 font-mono text-tag leading-[1.75] text-mute [overflow-wrap:normal]" tabindex="0" aria-label="数据文件预览"><code data-code></code></pre>
+      <ul data-errors class="mt-4 space-y-1 text-note text-pos" role="status" aria-live="polite"></ul>
+      <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
+        <button type="button" data-pack class="btn-solid"><Icon name="download" class="h-4 w-4" />下载更新包</button>
+        <button type="button" data-github class="btn-line">在 GitHub 提交<Icon name="arrow-up-right" class="h-4 w-4" /></button>
+        <button type="button" data-copymd class="go"><Icon name="copy" />复制内容</button>
+      </div>
+      <p class="mt-5 text-tag text-faint">更新包是一个 zip，里面的目录与仓库一致，负责人解压到项目根目录即可合入。所有处理都在浏览器里完成，不会上传任何数据。</p>
+    </aside>
+  </section>
+
+  <section class="wrap pt-32 lg:pt-44" aria-labelledby="h-todo">
+    <h2 id="h-todo" class="font-song mb-10 text-title">还缺这些资料</h2>
+    <div class="grid gap-x-10 gap-y-12 lg:grid-cols-3">
+      {todo.map((t) => (
+        <div>
+          <h3 class="font-song text-head">{t.title}</h3>
+          <ul class="mt-5 space-y-2 text-note text-mute">
+            {t.items.map((x) => (
+              <li>
+                {x.href ? <a class="transition-colors hover:text-pos" href={x.href}>{x.text}</a> : x.text}
+                {x.note && <span class="block break-all font-mono text-tag text-faint">{x.note}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <script id="store" type="application/json" is:inline set:html={json} />
+</BaseLayout>
+
+<script>
+  import '../scripts/submit';
+</script>

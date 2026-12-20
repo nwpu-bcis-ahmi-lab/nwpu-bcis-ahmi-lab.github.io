@@ -1,0 +1,99 @@
+---
+import type { Output } from '../lib/content';
+import { CATEGORY, isPaper, memberById, ym } from '../lib/content';
+import { assetUrl, fullSize } from '../lib/oss';
+import Icon from './Icon.astro';
+import Media from './Media.astro';
+import Phrase from './Phrase.astro';
+import VideoButton from './VideoButton.astro';
+
+export interface Props {
+  item: Output;
+  /** 在成员主页中标出本人 */
+  highlight?: string;
+  /** 标题层级，保持页面大纲正确 */
+  as?: 'h2' | 'h3';
+}
+const { item, highlight, as: Heading = 'h3' } = Astro.props as Props;
+const cat = CATEGORY[item.category];
+const mine = highlight ? item.authors.find((a) => a.memberId === highlight) : undefined;
+const paper = isPaper(item.category);
+const source = paper ? item.venueShort || item.subType : cat.label;
+/** 论文里的结构图是白底线稿，缩略图里完整显示，不裁切 */
+const figure = Boolean(item.cover?.startsWith('oss:research/') && item.cover.endsWith('.png'));
+const marks = [
+  ...item.indexing,
+  ...(item.legalStatus ? [item.legalStatus] : []),
+  ...(item.version ? [item.version] : []),
+];
+const search = [
+  item.title, item.enTitle, item.venue, item.venueShort, item.codeNumber, item.certificateNumber, item.subType,
+  // 中文名与英文署名都能搜到同一位成员
+  ...item.indexing, ...item.authors.flatMap((a) => { const m = memberById.get(a.memberId ?? ''); return m ? [a.name, m.name, m.enName] : [a.name]; }),
+].filter(Boolean).join(' ').toLowerCase();
+---
+
+<article
+  id={item.outputId}
+  class="group/row grid gap-x-10 gap-y-4 py-8 lg:grid-cols-12 lg:py-10"
+  data-output
+  data-category={item.category}
+  data-year={item.year ?? ''}
+  data-area={item.researchArea}
+  data-authors={item.authors.map((a) => a.memberId).filter(Boolean).join(',')}
+  data-search={search}
+>
+  <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 lg:col-span-3 lg:block">
+    <p class="text-[1.0625rem] leading-snug text-ink">{source}</p>
+    {item.date && <p class="font-mono text-tag text-faint lg:mt-1.5"><time datetime={item.date}>{ym(item.date)}</time></p>}
+    {marks.length > 0 && <p class="text-tag text-mute lg:mt-3">{marks.join(' · ')}</p>}
+    {mine?.role && <p class="text-tag text-pos lg:mt-3">本人：{mine.role}</p>}
+  </div>
+
+  <div class:list={['min-w-0', item.cover ? 'lg:col-span-7' : 'lg:col-span-9']}>
+    <Heading class="font-song max-w-[46rem] text-head text-ink"><Phrase text={item.title} /></Heading>
+    {item.enTitle && <p lang="en" class="mt-2 max-w-[46rem] text-note text-faint">{item.enTitle}</p>}
+
+    <p class="mt-4 text-note text-mute">
+      <span class="sr-only">{cat.people}：</span>
+      {item.authors.map((a, i) => <span class="whitespace-nowrap">{a.memberId ? <a href={`/people/${a.memberId}/`} class:list={['transition-colors hover:text-pos', a.memberId === highlight ? 'text-pos' : 'text-ink']}>{a.name}</a> : a.name}{(a.isEqual || a.isCorresponding) && <sup class="ml-px font-mono text-[0.7em]">{a.isEqual && '#'}{a.isCorresponding && '*'}</sup>}{i < item.authors.length - 1 && '，'}</span>)}
+    </p>
+    {paper && item.venue && <p class="mt-1 text-note text-faint">{item.venue}{item.issue && <span class="ml-2 text-tag">{item.issue}</span>}</p>}
+    {item.codeNumber && (
+      <p class="mt-1 font-mono text-tag text-faint">{item.codeNumber}{item.certificateNumber && <span class="ml-3">{item.certificateNumber}</span>}</p>
+    )}
+
+    <details class="group/d mt-5">
+      <summary class="inline-flex items-center gap-2 text-note text-ink transition-colors hover:text-pos">
+        <Icon name="plus" class="h-4 w-4 group-open/d:hidden" />
+        <Icon name="minus" class="hidden h-4 w-4 group-open/d:block" />
+        内容简介
+      </summary>
+      <div class="max-w-prose pb-2 pt-4 text-note text-mute">
+        <p>{item.summary}</p>
+        {item.highlights.length > 0 && (
+          <ul class="mt-4 space-y-2">
+            {item.highlights.map((h) => <li class="relative pl-5 before:absolute before:left-0 before:top-[0.72em] before:h-px before:w-2.5 before:bg-pos">{h}</li>)}
+          </ul>
+        )}
+      </div>
+    </details>
+
+    <div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+      <VideoButton title={item.videoTitle || item.title} bvid={item.videoBvid} url={item.videoUrl && assetUrl(item.videoUrl)} desc={item.summary} source={`src/content/outputs/${item.outputId}.md`} label="演示视频" class={item.videoTitle || item.videoBvid || item.videoUrl ? 'go' : 'hidden'} />
+      {item.pdfUrl && <a class="go" href={assetUrl(item.pdfUrl)} target="_blank" rel="noreferrer">全文{item.pdfNote && <span class="text-mute">（{item.pdfNote}）</span>}</a>}
+      {item.arxiv && <a class="go" href={`https://arxiv.org/abs/${item.arxiv}`} target="_blank" rel="noreferrer">arXiv</a>}
+      {item.codeUrl && <a class="go" href={item.codeUrl} target="_blank" rel="noreferrer">代码</a>}
+      {item.projectUrl && <a class="go" href={item.projectUrl} target="_blank" rel="noreferrer">项目主页</a>}
+      {item.doi && <a class="go" href={`https://doi.org/${item.doi}`} target="_blank" rel="noreferrer">DOI</a>}
+      {item.bibtex && <button type="button" class="go" data-copy={item.bibtex} data-copied="已复制 BibTeX">复制 BibTeX</button>}
+      {item.codeNumber && !item.bibtex && <button type="button" class="go" data-copy={`${item.title}（${item.codeNumber}）`} data-copied="已复制名称与编号">复制编号</button>}
+    </div>
+  </div>
+
+  {item.cover && (
+    <a href={fullSize(item.cover)} data-lightbox data-caption={item.title} class:list={['hidden self-start overflow-hidden rounded-[3px] lg:col-span-2 lg:block', figure ? 'plate' : 'photo']} aria-label={`查看配图：${item.title}`}>
+      <Media src={item.cover} alt="" sizes="260px" class:list={['aspect-[4/3] w-full', figure ? 'object-contain p-2.5' : 'object-cover']} />
+    </a>
+  )}
+</article>

@@ -1,0 +1,23 @@
+---
+/** 成员头像：有照片用照片，没有则显示由成员 ID 生成的脑地形图 */
+import Media from './Media.astro';
+
+export interface Props {
+  member: { memberId: string; name: string; avatar?: string };
+  class?: string;
+  sizes?: string;
+}
+const { member, class: className = 'h-16 w-16', sizes = '160px' } = Astro.props;
+---
+
+{
+  member.avatar ? (
+    <span class:list={['face block shrink-0 overflow-hidden rounded-full', className]}>
+      <Media src={member.avatar} alt={member.name} sizes={sizes} class="h-full w-full object-cover" />
+    </span>
+  ) : (
+    <svg class:list={['block shrink-0', className]} viewBox="0 0 120 120" role="img" aria-label={`${member.name}的专属脑地形图`}>
+      <use href={`/faces.svg#${member.memberId}`} />
+    </svg>
+  )
+}

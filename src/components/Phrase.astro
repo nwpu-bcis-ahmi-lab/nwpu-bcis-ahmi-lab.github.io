@@ -1,0 +1,25 @@
+---
+/**
+ * 中文标题与标签按词组换行：优先在“的、与、及”等虚词处断开；一行仍放不下时，只在词与词之间断。
+ */
+import { words } from '../lib/phrase';
+
+export interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+const parts = text
+  .split(/(?<=[的，、：—])|(?=[与及暨并赴]|——)/)
+  .reduce<string[]>((acc, p) => {
+    // 太短的片段并入前一段，避免出现孤字
+    if (acc.length && (p.length < 4 || acc[acc.length - 1].length < 4)) acc[acc.length - 1] += p;
+    else acc.push(p);
+    return acc;
+  }, []);
+const safe = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const html = parts.map((p) => {
+  const inner = words(p).map(safe).join('<wbr>');
+  return parts.length > 1 ? `<span class="inline-block">${inner}</span>` : inner;
+}).join('');
+---
+<span class="[word-break:keep-all]" set:html={html} />

@@ -1,0 +1,149 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import OutputRow from '../components/OutputRow.astro';
+import Raster from '../components/Raster.astro';
+import { siteConfig } from '../config/site';
+import { CATEGORIES, CATEGORY, members, outputs, tally, zh } from '../lib/content';
+
+const n = tally(outputs);
+const years = [...new Set(outputs.map((o) => o.data.year))].sort((a, b) => (b ?? 0) - (a ?? 0));
+const authors = members.filter((m) => outputs.some((o) => o.data.authors.some((a) => a.memberId === m.data.memberId)));
+---
+
+<BaseLayout title="科研成果" description="BCIS-AHMI Lab 的学术论文、国家发明专利、软件著作权与教改论文，可按方向、成员、年份与关键词检索。">
+  <section class="wrap pt-32 lg:pt-40">
+    <h1 class="font-song text-page">科研成果</h1>
+    <p class="mt-7 max-w-[34rem] text-body text-mute">学术论文 {n.paper} 篇，发明专利 {n.patent} 项，软件著作权 {n.software} 项，教改论文 {n.teaching} 篇。{zh(siteConfig.researchAreas.length)}条通道对应{zh(siteConfig.researchAreas.length)}个研究方向，每一次放电是一项成果，高峰为论文，矮峰为专利与软著。</p>
+    <div class="mt-12 lg:mt-16"><Raster /></div>
+  </section>
+
+  <section class="wrap pt-16 lg:pt-24" aria-label="成果列表">
+    <form class="grid grid-cols-2 items-center gap-x-4 gap-y-3 lg:grid-cols-12" role="search" data-filters onsubmit="return false">
+      <label class="relative col-span-2 lg:col-span-4">
+        <span class="sr-only">搜索成果</span>
+        <Icon name="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
+        <input type="search" name="q" class="field !pl-10" placeholder="标题、作者、期刊、专利号" autocomplete="off" />
+      </label>
+      <label class="col-span-2 lg:col-span-4"><span class="sr-only">研究方向</span>
+        <select name="area" class="field">
+          <option value="">全部研究方向</option>
+          {siteConfig.researchAreas.map((a) => <option value={a.id}>{a.title}</option>)}
+        </select>
+      </label>
+      <label class="lg:col-span-2"><span class="sr-only">成员</span>
+        <select name="member" class="field">
+          <option value="">全部成员</option>
+          {authors.map((m) => <option value={m.data.memberId}>{m.data.name}</option>)}
+        </select>
+      </label>
+      <label class="lg:col-span-2"><span class="sr-only">年份</span>
+        <select name="year" class="field">
+          <option value="">全部年份</option>
+          {years.filter(Boolean).map((y) => <option value={y}>{y} 年</option>)}
+        </select>
+      </label>
+    </form>
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
+      <div class="flex flex-wrap gap-x-7" role="group" aria-label="成果类别">
+        <button type="button" class="tab" data-cat="" aria-pressed="true">全部</button>
+        {CATEGORIES.filter((k) => n[k]).map((k) => <button type="button" class="tab" data-cat={k} aria-pressed="false">{CATEGORY[k].label} {n[k]}</button>)}
+      </div>
+      <p class="text-note text-mute"><span data-count aria-live="polite">共 {outputs.length} 项</span><button type="button" data-reset class="link ml-4" hidden>清除筛选</button></p>
+    </div>
+
+    {years.map((y) => {
+      const list = outputs.filter((o) => o.data.year === y);
+      return (
+        <section data-year-group class="pt-16 lg:pt-24" aria-labelledby={`y-${y ?? 'none'}`}>
+          <h2 id={`y-${y ?? 'none'}`} class:list={['mb-6 text-title leading-none text-ink lg:mb-8', !y && 'font-song']}>{y ?? '年份未注明'}</h2>
+          {list.map((o) => (
+            <div data-item>
+              <trace-rule></trace-rule>
+              <OutputRow item={o.data} />
+            </div>
+          ))}
+          <trace-rule></trace-rule>
+        </section>
+      );
+    })}
+
+    <div data-empty hidden class="py-28">
+      <p class="font-song text-head">没有符合条件的成果</p>
+      <p class="mt-3 text-note text-mute">换一个关键词，或<button type="button" data-reset class="link mx-1">清除全部筛选</button>。</p>
+    </div>
+    <p class="mt-12 text-tag text-faint"># 共同第一作者　* 通讯作者</p>
+  </section>
+</BaseLayout>
+
+<script>
+  const $$ = <T extends Element = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
+  const form = document.querySelector<HTMLFormElement>('[data-filters]')!;
+  const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement;
+  const items = $$('[data-item]').map((el) => ({ el, d: el.querySelector<HTMLElement>('[data-output]')!.dataset, id: el.querySelector('[data-output]')!.id }));
+  const spikes = new Map($$<SVGPathElement>('[data-spike]').map((s) => [s.dataset.spike!, s]));
+  const cats = $$<HTMLButtonElement>('[data-cat]');
+  const rows = $$<HTMLButtonElement>('[data-area-row]');
+  let cat = '';
+
+  function apply(sync = true) {
+    const q = field('q').value.trim().toLowerCase();
+    const area = field('area').value, member = field('member').value, year = field('year').value;
+    let shown = 0;
+    for (const { el, d, id } of items) {
+      const ok =
+        (!cat || d.category === cat) &&
+        (!area || d.area === area) &&
+        (!member || d.authors!.split(',').includes(member)) &&
+        (!year || d.year === year) &&
+        (!q || q.split(/\s+/).every((w) => d.search!.includes(w)));
+      el.hidden = !ok;
+      spikes.get(id)?.toggleAttribute('data-dim', !ok);
+      if (ok) shown++;
+    }
+    for (const g of $$('[data-year-group]')) g.hidden = !g.querySelector('[data-item]:not([hidden])');
+    const filtered = Boolean(q || cat || area || member || year);
+    document.querySelector('[data-count]')!.textContent = filtered ? `找到 ${shown} 项，共 ${items.length} 项` : `共 ${items.length} 项`;
+    document.querySelector<HTMLElement>('p [data-reset]')!.hidden = !filtered;
+    document.querySelector<HTMLElement>('[data-empty]')!.hidden = shown > 0;
+    for (const c of cats) c.setAttribute('aria-pressed', String(c.dataset.cat === cat));
+    for (const r of rows) r.setAttribute('aria-pressed', String(r.dataset.areaRow === area));
+    if (sync) {
+      const p = new URLSearchParams();
+      for (const [k, v] of Object.entries({ q, category: cat, area, member, year })) if (v) p.set(k, v);
+      history.replaceState(null, '', p.size ? `?${p}` : location.pathname);
+    }
+  }
+
+  // 从地址栏恢复筛选条件，链接可直接分享
+  const p = new URLSearchParams(location.search);
+  for (const k of ['q', 'area', 'member', 'year']) if (p.get(k)) field(k).value = p.get(k)!;
+  if (cats.some((c) => c.dataset.cat && c.dataset.cat === p.get('category'))) cat = p.get('category')!;
+  apply(false);
+
+  form.addEventListener('input', () => apply());
+  for (const c of cats) c.addEventListener('click', () => { cat = c.dataset.cat!; apply(); });
+  for (const r of rows) r.addEventListener('click', () => { field('area').value = field('area').value === r.dataset.areaRow ? '' : r.dataset.areaRow!; apply(); });
+  for (const b of $$('[data-reset]')) b.addEventListener('click', () => { form.reset(); cat = ''; apply(); });
+
+  // 时间轴与列表互相指认
+  const hot = (id: string, on: boolean) => spikes.get(id)?.toggleAttribute('data-hot', on);
+  for (const { el, id } of items) {
+    el.addEventListener('pointerenter', () => hot(id, true));
+    el.addEventListener('pointerleave', () => hot(id, false));
+  }
+  for (const h of $$<HTMLAnchorElement>('[data-hit]')) {
+    const id = h.dataset.hit!;
+    h.addEventListener('pointerenter', () => hot(id, true));
+    h.addEventListener('pointerleave', () => hot(id, false));
+    h.addEventListener('click', (e) => {
+      e.preventDefault();
+      const it = items.find((x) => x.id === id)!;
+      if (it.el.hidden) { form.reset(); cat = ''; apply(); }
+      it.el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+      it.el.querySelector('details')!.open = true;
+      hot(id, true);
+      setTimeout(() => hot(id, false), 2400);
+    });
+  }
+</script>

@@ -1,0 +1,197 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import Media from '../../components/Media.astro';
+import MemberFace from '../../components/MemberFace.astro';
+import OutputRow from '../../components/OutputRow.astro';
+import Phrase from '../../components/Phrase.astro';
+import { siteConfig } from '../../config/site';
+import { mediaInfo } from '../../lib/media';
+import { activities, ACTIVITY, CATEGORIES, CATEGORY, members, outputsOf, splitName, systems, tally, ymd } from '../../lib/content';
+
+export function getStaticPaths() {
+  return members.map((member, i) => ({
+    params: { id: member.data.memberId },
+    props: { member, prev: members.at(i - 1)!.data, next: members[(i + 1) % members.length].data },
+  }));
+}
+
+const { member, prev, next } = Astro.props;
+const { Content } = await render(member);
+const m = member.data;
+const mine = outputsOf(m.memberId);
+const n = tally(mine);
+const kinds = CATEGORIES.filter((k) => n[k]);
+const mySystems = systems.filter((s) => s.data.members.includes(m.memberId));
+const myActivities = activities.filter((a) => a.data.participants.includes(m.memberId));
+/** 原照片分辨率低时不放大，免得发虚 */
+const small = Boolean(m.avatar) && (await mediaInfo(m.avatar!)).width < 300;
+const links = [
+  ['Google Scholar', m.links.scholar],
+  ['ORCID', m.links.orcid],
+  ['GitHub', m.links.github],
+  ['个人网站', m.links.website],
+].filter((l): l is [string, string] => Boolean(l[1]));
+/** 正文、经历、荣誉都没有时，不留一大块空白 */
+const rich = Boolean(member.body?.trim() || m.education.length || m.honors.length || m.office);
+const FIRST = 10;
+const folded = mine.length > FIRST + 4;
+const edit = `${siteConfig.github.repoUrl}/edit/${siteConfig.github.branch}/src/content/members/${member.id}.md`;
+---
+
+<BaseLayout title={`${m.name} ${m.enName}`} description={[`${m.name}，${m.title}`, m.bioSummary || m.researchInterests.join('、')].filter(Boolean).join('。')}>
+  <section class="wrap pt-28 lg:pt-36">
+    <p class="text-note"><a class="go !text-mute hover:!text-pos" href="/people/">研究团队</a></p>
+    <div class="mt-8 grid items-end gap-x-10 gap-y-12 lg:mt-12 lg:grid-cols-12">
+      <div class="order-2 lg:order-1 lg:col-span-7">
+        <h1 class="font-song text-page">{m.name}</h1>
+        <p class="mt-3 text-lead text-mute">{m.enName}</p>
+        <p class="mt-8 text-body text-ink">{m.title}</p>
+        {m.destination && <p class="mt-1 text-body text-ink">去向：{m.destination}</p>}
+        {m.bioSummary && <p class="mt-5 max-w-prose text-body text-mute">{m.bioSummary}</p>}
+        {!rich && m.researchInterests.length > 0 && <p class="mt-5 max-w-prose text-body text-mute">研究方向：{m.researchInterests.join('、')}</p>}
+        <div class="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3 text-note">
+          {m.email && <button type="button" class="go" data-copy={m.email} data-copied="已复制邮箱"><Icon name="copy" />{m.email}</button>}
+          {links.map(([label, href]) => <a class="go" href={href} target="_blank" rel="noreferrer">{label}<Icon name="arrow-up-right" /></a>)}
+        </div>
+      </div>
+      <div class="order-1 lg:order-2 lg:col-span-4 lg:col-start-9">
+        <MemberFace member={m} class={`aspect-square w-44 lg:ml-auto lg:w-full ${small ? 'lg:max-w-[11rem]' : 'lg:max-w-[23rem]'}`} sizes="(min-width: 1024px) 23rem, 11rem" />
+      </div>
+    </div>
+  </section>
+
+  {rich && <div class="wrap mt-20 lg:mt-28">
+    <trace-rule></trace-rule>
+    <div class="grid gap-x-10 gap-y-14 pt-12 lg:grid-cols-12 lg:pt-16">
+      <div class="lg:order-2 lg:col-span-7 lg:col-start-6">
+        <h2 class="sr-only">简介</h2>
+        <div class="prose prose-headings:font-song"><Content /></div>
+      </div>
+      <aside class="space-y-12 lg:order-1 lg:col-span-4">
+        {m.researchInterests.length > 0 && (
+          <section>
+            <h2 class="font-song text-head">研究方向</h2>
+            <ul class="mt-4 space-y-1.5 text-note text-mute">{m.researchInterests.map((r) => <li>{r}</li>)}</ul>
+          </section>
+        )}
+        {m.education.length > 0 && (
+          <section>
+            <h2 class="font-song text-head">经历</h2>
+            <ol class="mt-5 space-y-5">
+              {m.education.map((e) => (
+                <li class="text-note">
+                  <p class="font-mono text-tag text-faint">{e.period}</p>
+                  <p class="mt-0.5 text-ink">{e.institution}</p>
+                  <p class="text-mute">{e.degree}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+        {m.honors.length > 0 && (
+          <section>
+            <h2 class="font-song text-head">荣誉</h2>
+            <ul class="mt-5 space-y-3 text-note">
+              {m.honors.map((h) => <li class="grid grid-cols-[3.5rem_1fr]"><span class="font-mono text-tag leading-[1.9] text-faint">{h.year}</span><span class="text-mute">{h.title}</span></li>)}
+            </ul>
+          </section>
+        )}
+        {m.office && (
+          <section>
+            <h2 class="font-song text-head">办公室</h2>
+            <p class="mt-4 text-note text-mute">{m.office}</p>
+          </section>
+        )}
+      </aside>
+    </div>
+  </div>}
+
+  {mine.length > 0 && (
+    <section class="wrap pt-28 lg:pt-40" aria-labelledby="h-out" data-tabs>
+      <div class="mb-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-4 lg:mb-12">
+        <h2 id="h-out" class="font-song text-title">参与的成果</h2>
+        {kinds.length > 1 && (
+          <div class="flex flex-wrap gap-x-7" role="group" aria-label="按类别筛选">
+            <button type="button" class="tab" data-kind="all" aria-pressed="true">全部 {mine.length}</button>
+            {kinds.map((k) => <button type="button" class="tab" data-kind={k} aria-pressed="false">{CATEGORY[k].short} {n[k]}</button>)}
+          </div>
+        )}
+      </div>
+      {mine.map((o, i) => (
+        <div data-of={o.data.category} hidden={folded && i >= FIRST}>
+          <trace-rule></trace-rule>
+          <OutputRow item={o.data} highlight={m.memberId} />
+        </div>
+      ))}
+      <trace-rule></trace-rule>
+      {folded && <p class="mt-8"><button type="button" class="go" data-rest><Icon name="plus" />显示全部 {mine.length} 项</button></p>}
+    </section>
+  )}
+
+  {mySystems.length > 0 && (
+    <section class="wrap pt-28 lg:pt-40" aria-labelledby="h-sys">
+      <h2 id="h-sys" class="font-song mb-10 text-title lg:mb-14">参与的系统</h2>
+      <ul class="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        {mySystems.map(({ data: s }) => {
+          const { name, rest } = splitName(s.title);
+          return (
+            <li>
+              <a href={`/showcase/#${s.showcaseId}`} class="group/s block">
+                <div class="photo rounded-[3px]"><Media src={s.cover} alt="" sizes="(min-width: 1024px) 30vw, 100vw" class="aspect-[16/10] w-full object-cover" /></div>
+                <h3 class="font-song mt-5 text-[1.375rem] leading-tight transition-colors group-hover/s:text-pos">{name}</h3>
+                <p class="mt-1.5 text-note text-mute">{rest || s.subtitle}</p>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  )}
+
+  {myActivities.length > 0 && (
+    <section class="wrap pt-28 lg:pt-40" aria-labelledby="h-act">
+      <h2 id="h-act" class="font-song mb-8 text-title lg:mb-12">会议与活动</h2>
+      <ul>
+        {myActivities.map(({ data: a }) => (
+          <li>
+            <trace-rule></trace-rule>
+            <a href={`/activities/#${a.activityId}`} class="group/a grid gap-x-10 gap-y-1 py-6 lg:grid-cols-12">
+              <span class="text-tag text-faint lg:col-span-3"><time class="font-mono" datetime={a.date}>{ymd(a.date)}</time><span class="ml-3">{ACTIVITY[a.category]}</span></span>
+              <span class="font-song text-[1.1875rem] leading-relaxed transition-colors group-hover/a:text-pos lg:col-span-8"><Phrase text={a.title} /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <trace-rule></trace-rule>
+    </section>
+  )}
+
+  <section class="wrap pt-28 lg:pt-40">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-12 gap-y-6">
+      <a href={`/people/${prev.memberId}/`} class="group/n"><span class="block text-tag text-faint">上一位</span><span class="font-song text-title transition-colors group-hover/n:text-pos">{prev.name}</span></a>
+      <a href={`/people/${next.memberId}/`} class="group/n text-right"><span class="block text-tag text-faint">下一位</span><span class="font-song text-title transition-colors group-hover/n:text-pos">{next.name}</span></a>
+    </div>
+    <p class="mt-16 text-note text-faint">
+      这是你的主页？可以<a class="link mx-1" href={`/submit/?member=${m.memberId}`}>用表单更新资料</a>，或<a class="link mx-1" href={edit} target="_blank" rel="noreferrer">在 GitHub 上直接编辑</a>并提交审核。
+    </p>
+  </section>
+</BaseLayout>
+
+<script>
+  const root = document.querySelector('[data-tabs]');
+  const tabs = root?.querySelectorAll<HTMLButtonElement>('[data-kind]');
+  const rest = root?.querySelector<HTMLButtonElement>('[data-rest]');
+  rest?.addEventListener('click', () => {
+    root!.querySelectorAll<HTMLElement>('[data-of]').forEach((r) => (r.hidden = false));
+    rest.remove();
+  });
+  tabs?.forEach((t) =>
+    t.addEventListener('click', () => {
+      tabs.forEach((x) => x.setAttribute('aria-pressed', String(x === t)));
+      rest?.remove();
+      root!.querySelectorAll<HTMLElement>('[data-of]').forEach((r) => (r.hidden = t.dataset.kind !== 'all' && r.dataset.of !== t.dataset.kind));
+    }),
+  );
+</script>

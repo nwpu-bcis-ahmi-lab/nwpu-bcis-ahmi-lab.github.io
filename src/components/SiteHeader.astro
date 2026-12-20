@@ -1,0 +1,92 @@
+---
+import { siteConfig } from '../config/site';
+import Icon from './Icon.astro';
+import Mark from './Mark.astro';
+
+const path = Astro.url.pathname;
+const active = (href: string) => path.startsWith(href.replace(/\/$/, ''));
+const submit = { label: '成员填报', href: '/submit/' };
+---
+
+<header class="vt-head fixed inset-x-0 top-0 z-40 transition-transform duration-500 ease-out data-[away]:-translate-y-full" data-site-head>
+  <div class="absolute inset-0 -z-10 bg-ground/90 opacity-0 backdrop-blur-xl transition-opacity duration-300 [[data-solid]>&]:opacity-100"></div>
+  <div class="wrap flex h-[4.5rem] items-center justify-between gap-6">
+    <a href="/" class="flex items-center gap-3 text-ink" aria-label={`${siteConfig.name} 首页`}>
+      <Mark class="h-8 w-8" />
+      <span class="text-[1.0625rem] font-bold leading-none tracking-[0.01em]">{siteConfig.code}</span>
+    </a>
+
+    <nav class="hidden items-center gap-9 lg:flex" aria-label="主导航">
+      {siteConfig.navItems.map((n) => (
+        <a href={n.href} aria-current={active(n.href) ? 'page' : undefined} class:list={['relative py-2 text-[0.9375rem] transition-colors duration-150 hover:text-ink', active(n.href) ? 'text-ink' : 'text-mute']}>
+          {active(n.href) && <span class="vt-dot absolute -left-3.5 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-pos"></span>}
+          {n.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="flex items-center gap-1 sm:gap-3">
+      <a href={submit.href} aria-current={active(submit.href) ? 'page' : undefined} class:list={['relative hidden px-2 py-2 text-[0.9375rem] transition-colors duration-150 hover:text-ink lg:block', active(submit.href) ? 'text-ink' : 'text-mute']}>
+        {active(submit.href) && <span class="vt-dot absolute -left-1.5 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-pos"></span>}
+        {submit.label}
+      </a>
+      <button type="button" data-theme-toggle class="p-2.5 text-mute transition-colors duration-150 hover:text-ink" aria-label="切换深色与浅色主题">
+        <Icon name="sun" class="hidden h-5 w-5 dark:block" />
+        <Icon name="moon" class="block h-5 w-5 dark:hidden" />
+      </button>
+      <a href="/#join" class="btn-line hidden !h-10 !px-5 sm:inline-flex">加入我们</a>
+      <button type="button" data-menu-open class="-mr-2 p-2.5 text-ink lg:hidden" aria-label="打开菜单"><Icon name="menu" class="h-6 w-6" /></button>
+    </div>
+  </div>
+  <trace-rule data-scroll class="opacity-0 transition-opacity duration-300 [[data-solid]>&]:opacity-100"></trace-rule>
+</header>
+
+<dialog id="site-menu" class="m-0 h-dvh max-h-none w-screen max-w-none bg-ground p-0 text-ink backdrop:bg-ground" aria-label="菜单">
+  <div class="wrap flex h-full flex-col">
+    <div class="flex h-[4.5rem] shrink-0 items-center justify-between">
+      <span class="flex items-center gap-3"><Mark class="h-8 w-8" /><span class="text-[1.0625rem] font-bold leading-none">{siteConfig.code}</span></span>
+      <button type="button" data-menu-close class="-mr-2 p-2.5" aria-label="关闭菜单"><Icon name="x" class="h-6 w-6" /></button>
+    </div>
+    <nav class="flex flex-1 flex-col justify-center" aria-label="移动端导航">
+      {[{ label: '首页', enLabel: 'Home', href: '/' }, ...siteConfig.navItems, { ...submit, enLabel: 'Contribute' }, { label: '加入我们', enLabel: 'Join', href: '/#join' }].map((n) => (
+        <a href={n.href} class="rule-b flex items-baseline justify-between py-4">
+          <span class="font-song text-[1.875rem] leading-tight">{n.label}</span>
+          <span class="text-note text-faint">{n.enLabel}</span>
+        </a>
+      ))}
+    </nav>
+    <p class="py-6 text-note text-mute">{siteConfig.contactEmail}</p>
+  </div>
+</dialog>
+
+<script>
+  import '../scripts/trace-rule';
+
+  const head = document.querySelector<HTMLElement>('[data-site-head]')!;
+  let y = scrollY;
+  const onScroll = () => {
+    const down = scrollY > y + 4;
+    const up = scrollY < y - 4;
+    head.toggleAttribute('data-solid', scrollY > 24);
+    if (down && scrollY > 320) head.setAttribute('data-away', '');
+    else if (up || scrollY < 320) head.removeAttribute('data-away');
+    y = scrollY;
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  // 键盘聚焦到导航时始终显示
+  head.addEventListener('focusin', () => head.removeAttribute('data-away'));
+
+  const menu = document.getElementById('site-menu') as HTMLDialogElement;
+  document.querySelector('[data-menu-open]')?.addEventListener('click', () => menu.showModal());
+  menu.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('[data-menu-close], a')) menu.close();
+  });
+
+  document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+    const dark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('lab-theme', dark ? 'dark' : 'light');
+    document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = dark ? '#121016' : '#e7e5eb';
+    document.dispatchEvent(new Event('themechange'));
+  });
+</script>

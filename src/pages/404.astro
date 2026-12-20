@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="页面不存在">
+  <section class="wrap flex min-h-[78svh] flex-col justify-center pt-32">
+    <trace-rule></trace-rule>
+    <h1 class="font-song mt-12 text-page">这里没有信号</h1>
+    <p class="mt-6 max-w-[30rem] text-body text-mute">地址可能写错了，或者页面已经移动。</p>
+    <p class="mt-9 flex flex-wrap gap-3"><a class="btn-solid" href="/">回到首页</a><a class="btn-line" href="/publications/">查找成果</a></p>
+  </section>
+</BaseLayout>

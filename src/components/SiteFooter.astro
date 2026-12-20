@@ -1,0 +1,33 @@
+---
+import { siteConfig } from '../config/site';
+import Mark from './Mark.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-32 lg:mt-48">
+  <div class="wrap">
+    <trace-rule></trace-rule>
+    <div class="grid gap-x-10 gap-y-12 py-14 lg:grid-cols-12 lg:py-20">
+      <div class="lg:col-span-6">
+        <Mark class="h-11 w-11" />
+        <p class="font-song mt-6 max-w-[24rem] text-head">{siteConfig.name}</p>
+        <p class="mt-3 max-w-[26rem] text-note text-faint">{siteConfig.enName}</p>
+      </div>
+      <nav class="lg:col-span-2" aria-label="页脚导航">
+        <ul class="space-y-2.5 text-note">
+          {[...siteConfig.navItems, { label: '成员填报', href: '/submit/' }, { label: '加入我们', href: '/#join' }].map((n) => (
+            <li><a class="text-mute transition-colors hover:text-pos" href={n.href}>{n.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <address class="space-y-2.5 text-note not-italic text-mute lg:col-span-4">
+        {siteConfig.affiliations.map((a) => <p>{a}</p>)}
+        <p><a class="transition-colors hover:text-pos" href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a></p>
+        {siteConfig.phone && <p><a class="transition-colors hover:text-pos" href={`tel:${siteConfig.phone.replace(/[^+\d]/g, '')}`}>{siteConfig.phone}</a></p>}
+        <p><a class="transition-colors hover:text-pos" href={siteConfig.github.repoUrl} target="_blank" rel="noreferrer">GitHub 仓库</a></p>
+      </address>
+    </div>
+    <p class="pb-10 text-tag text-faint">© {siteConfig.establishedYear}–{year} {siteConfig.shortName}</p>
+  </div>
+</footer>

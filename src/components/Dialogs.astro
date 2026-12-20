@@ -1,0 +1,40 @@
+---
+import Icon from './Icon.astro';
+---
+
+<dialog id="dlg-video" class="m-auto w-[min(96vw,72rem)] bg-transparent p-0 backdrop:bg-film/90 backdrop:backdrop-blur-sm" aria-labelledby="dlg-video-title">
+  <div class="text-bone">
+    <div class="flex items-start justify-between gap-6 pb-4">
+      <h2 id="dlg-video-title" class="font-song text-head"></h2>
+      <button type="button" data-close class="-mr-2 p-2 transition-colors hover:text-[#ffa08c]" aria-label="关闭"><Icon name="x" /></button>
+    </div>
+    <div data-stage class="aspect-video w-full overflow-hidden rounded-[3px] bg-black"></div>
+    <div data-pending class="hidden aspect-video w-full flex-col items-center justify-center gap-4 rounded-[3px] bg-white/5 px-6 text-center">
+      <p class="font-song text-head">这段视频还没有接入</p>
+      <p class="max-w-md text-note text-bone/70">上传到课题组 B 站账号后，把 BV 号填进下面这个文件的 <code class="font-mono">videoBvid</code> 字段，这里就会直接播放。此提示只在开发模式出现。</p>
+      <p data-source class="font-mono text-tag text-[#ffa08c]"></p>
+    </div>
+    <p data-desc class="max-w-prose pt-4 text-note text-bone/70"></p>
+  </div>
+</dialog>
+
+<dialog id="dlg-photo" class="m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 backdrop:bg-film/[0.97]" aria-label="图片浏览">
+  <div class="grid h-full grid-rows-[auto_1fr_auto] text-bone">
+    <div class="flex items-center justify-between px-5 py-4 sm:px-8">
+      <span data-count class="font-mono text-tag text-bone/70"></span>
+      <button type="button" data-close class="-mr-2 p-2 transition-colors hover:text-[#ffa08c]" aria-label="关闭"><Icon name="x" /></button>
+    </div>
+    <div class="relative min-h-0 px-4 sm:px-20">
+      <img data-img alt="" class="h-full w-full object-contain" />
+      <button type="button" data-prev class="absolute left-2 top-1/2 -translate-y-1/2 p-4 transition-colors hover:text-[#ffa08c] sm:left-4" aria-label="上一张"><Icon name="arrow-left" class="h-6 w-6" /></button>
+      <button type="button" data-next class="absolute right-2 top-1/2 -translate-y-1/2 p-4 transition-colors hover:text-[#ffa08c] sm:right-4" aria-label="下一张"><Icon name="arrow-right" class="h-6 w-6" /></button>
+    </div>
+    <p data-caption class="mx-auto max-w-prose px-6 py-5 text-center text-note text-bone/80"></p>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite" class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 translate-y-3 whitespace-nowrap rounded-full bg-ink px-5 py-2.5 text-note text-ground opacity-0 transition-all duration-300 ease-out data-[show]:translate-y-0 data-[show]:opacity-100"></div>
+
+<script>
+  import '../scripts/dialogs';
+</script>

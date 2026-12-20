@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Connectome from '../../components/Connectome.astro';
+import Icon from '../../components/Icon.astro';
+import MemberFace from '../../components/MemberFace.astro';
+import { siteConfig } from '../../config/site';
+import { members, outputsOf, isCurrent } from '../../lib/content';
+
+const by = (...roles: string[]) => members.filter((m) => roles.includes(m.data.role));
+const faculty = by('pi', 'faculty');
+const groups = [
+  { id: 'postdoc', label: '博士后', list: by('postdoc') },
+  { id: 'phd', label: '博士研究生', list: by('phd') },
+  { id: 'master', label: '硕士研究生', list: by('master') },
+  { id: 'alumni', label: '毕业生', list: by('alumni') },
+].filter((g) => g.list.length);
+const current = members.filter((m) => isCurrent(m.data)).length;
+---
+
+<BaseLayout title="研究团队" description="BCIS-AHMI Lab 的指导教师、研究生、本科生与毕业生，以及成员之间的合作网络。">
+  <section class="wrap grid items-center gap-x-10 gap-y-10 pt-32 lg:min-h-[100svh] lg:grid-cols-12 lg:pb-10 lg:pt-28">
+    <div class="lg:col-span-5">
+      <h1 class="font-song text-page">研究团队</h1>
+      <p class="mt-7 max-w-[26rem] text-body text-mute">{current} 位成员，{members.length - current} 位毕业生。圆里的每一根线，是两个人在某项成果上的一次共同署名。</p>
+      <div data-readout class="mt-10 hidden min-h-[8.5rem] lg:block">
+        <p class="text-note text-faint">把指针移到名字上，看每个人与谁合作。</p>
+      </div>
+      <nav class="mt-8 flex flex-wrap gap-x-7 gap-y-1 lg:mt-4" aria-label="按身份跳转">
+        <a class="tab" href="#faculty">指导教师 {faculty.length}</a>
+        {groups.map((g) => <a class="tab" href={`#${g.id}`}>{g.label} {g.list.length}</a>)}
+      </nav>
+    </div>
+    <div class="-mx-2 lg:col-span-7 lg:mx-0 lg:pl-6">
+      <div class="mx-auto max-w-[min(100%,82svh)]"><Connectome /></div>
+    </div>
+  </section>
+
+  <section id="faculty" class="wrap pt-24 lg:pt-32" aria-labelledby="h-faculty">
+    <h2 id="h-faculty" class="font-song mb-8 text-title lg:mb-12">指导教师</h2>
+    {faculty.map(({ data: m }) => (
+      <Fragment>
+        <trace-rule></trace-rule>
+        <article class="grid gap-x-10 gap-y-7 py-12 lg:grid-cols-12 lg:py-16">
+          <a href={`/people/${m.memberId}/`} class="group/f block w-40 lg:col-span-3 lg:w-auto" tabindex="-1" aria-hidden="true">
+            <MemberFace member={m} class="aspect-square w-full max-w-[15rem] transition-transform duration-700 ease-out group-hover/f:-rotate-6" sizes="240px" />
+          </a>
+          <div class="lg:col-span-4">
+            <h3 class="font-song text-title"><a class="transition-colors hover:text-pos" href={`/people/${m.memberId}/`}>{m.name}</a></h3>
+            <p class="mt-1 text-body text-mute">{m.enName}</p>
+            <p class="mt-5 text-note text-ink">{m.title}</p>
+            {m.office && <p class="mt-1 text-note text-mute">{m.office}</p>}
+            {m.email && <p class="mt-1 text-note"><a class="text-mute transition-colors hover:text-pos" href={`mailto:${m.email}`}>{m.email}</a></p>}
+          </div>
+          <div class="lg:col-span-5">
+            <p class="max-w-prose text-body text-mute">{m.bioSummary}</p>
+            <p class="mt-5 text-note text-ink">{m.researchInterests.join('，')}</p>
+            <p class="mt-7"><a class="go" href={`/people/${m.memberId}/`}>主页与 {outputsOf(m.memberId).length} 项成果<Icon name="arrow-right" /></a></p>
+          </div>
+        </article>
+      </Fragment>
+    ))}
+  </section>
+
+  {groups.map((g) => (
+    <section id={g.id} class="wrap pt-24 lg:pt-32" aria-labelledby={`h-${g.id}`}>
+      <h2 id={`h-${g.id}`} class="font-song mb-8 text-title lg:mb-12">{g.label}</h2>
+      <ul>
+        {g.list.map(({ data: m }) => (
+          <li>
+            <trace-rule></trace-rule>
+            <a href={`/people/${m.memberId}/`} class="group/m grid grid-cols-[4.5rem_1fr] items-center gap-x-6 py-7 lg:grid-cols-12 lg:gap-x-10">
+              <MemberFace member={m} class="aspect-square w-[4.5rem] transition-transform duration-700 ease-out group-hover/m:-rotate-12 lg:col-span-1 lg:w-full lg:max-w-[5rem]" sizes="80px" />
+              <span class="lg:col-span-3">
+                <span class="font-song block text-head transition-colors group-hover/m:text-pos">{m.name}</span>
+                <span class="block text-note text-faint">{m.enName}</span>
+              </span>
+              <span class="col-start-2 mt-2 block text-note text-mute lg:col-span-3 lg:mt-0">{m.title}{m.destination && <span class="block text-faint">去向：{m.destination}</span>}</span>
+              <span class="col-start-2 mt-1 block text-note text-mute lg:col-span-4 lg:mt-0">{m.researchInterests.slice(0, 3).join('，')}</span>
+              <span class="hidden justify-end lg:flex"><Icon name="arrow-right" class="h-5 w-5 text-faint transition-all duration-300 ease-out group-hover/m:translate-x-1 group-hover/m:text-pos" /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <trace-rule></trace-rule>
+    </section>
+  ))}
+
+  {siteConfig.undergraduates.length > 0 && (
+    <section id="undergraduate" class="wrap pt-24 lg:pt-32" aria-labelledby="h-undergraduate">
+      <h2 id="h-undergraduate" class="font-song mb-8 text-title lg:mb-12">本科生科研</h2>
+      <dl>
+        {siteConfig.undergraduates.map((u) => (
+          <div>
+            <trace-rule></trace-rule>
+            <div class="grid gap-x-10 gap-y-1 py-6 lg:grid-cols-12">
+              <dt class="text-note text-mute lg:col-span-4">{u.year}</dt>
+              <dd class="font-song flex flex-wrap gap-x-7 gap-y-1 text-[1.1875rem] leading-relaxed lg:col-span-8">{u.names.map((n) => <span>{n}</span>)}</dd>
+            </div>
+          </div>
+        ))}
+      </dl>
+      <trace-rule></trace-rule>
+    </section>
+  )}
+</BaseLayout>

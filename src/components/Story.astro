@@ -1,0 +1,168 @@
+---
+/** 首页首屏与四个研究方向：同一组 128 条线随滚动变形；首屏另有人物与设备（src/scripts/hero） */
+import { siteConfig } from '../config/site';
+import { outputs } from '../lib/content';
+import { assetUrl } from '../lib/oss';
+import Icon from './Icon.astro';
+import Phrase from './Phrase.astro';
+import VideoButton from './VideoButton.astro';
+
+const { hero, researchAreas, featuredVideo } = siteConfig;
+/**
+ * 标题连成一句时铺满整行，字号 = 行宽 ÷ 整句折合的字数。
+ * 全角标点右侧自带大半个字的空白：句中的收紧 0.46 字，句末的伸到版心之外 0.71 字。
+ */
+const title = [...hero.title.join('')];
+const lines = hero.title.map((t) => ({ text: t.replace(/[，、；：]$/, ''), stop: /[，、；：]$/.exec(t)?.[0] }));
+const ems = (title.length - 0.46 * lines.slice(0, -1).filter((l) => l.stop).length - (/[。！？]$/.test(hero.title.at(-1)!) ? 0.71 : 0)).toFixed(2);
+const count = (id: string) => outputs.filter((o) => o.data.researchArea === id).length;
+---
+
+<section data-story data-acts={JSON.stringify(hero.marks.acts)} class="group/story relative overflow-x-clip" aria-label="课题组简介与研究方向">
+  <div class="absolute inset-0">
+    <div class="sticky top-0 h-[100svh] overflow-hidden" role="img" aria-label="示意图：同一个念头分两路去控制设备。一路是脑电，经头环采集，依次预处理、提取特征、分类后直接成为指令；另一路沿神经传到手臂，由臂环读出肌电。两路一起通向轮椅、移动机器人、汽车和水下航行器。">
+      <canvas class="h-full w-full opacity-0 transition-opacity duration-700 data-[ready]:opacity-100" aria-hidden="true"></canvas>
+      <div class="poster absolute inset-x-0 hidden bg-ink opacity-80 group-data-[fallback]/story:block"></div>
+      <!-- 画面里的标注，位置由 story.ts 按构图给出 -->
+      <div data-marks class="group/marks pointer-events-none absolute inset-0 text-tag text-mute opacity-0 transition-opacity duration-700 data-[on]:opacity-100 short:hidden" aria-hidden="true">
+        {(['bci', 'emg'] as const).map((k) => (
+          <p data-mark={k} class="group/m absolute left-0 top-0 flex flex-col gap-1 whitespace-nowrap wide:flex-row wide:items-baseline wide:gap-2.5">
+            <span class:list={['text-note leading-none text-ink transition-colors duration-500', k === 'bci' ? 'group-data-[lit]/m:text-neg' : 'group-data-[lit]/m:text-pos']}>{hero.marks[k]}</span>
+            <span data-hint class:list={['text-[0.75rem] leading-none opacity-0 transition-opacity duration-500 data-[on]:opacity-100 wide:text-tag wide:leading-none', k === 'emg' && 'group-data-[tight]/marks:hidden']}></span>
+          </p>
+        ))}
+        {hero.marks.steps.map((t) => <span data-step class="absolute left-0 top-0 hidden whitespace-nowrap text-[0.75rem] leading-none wide:block">{t}</span>)}
+      </div>
+    </div>
+  </div>
+
+  <!-- 首屏：标题连成一句，与画面同宽；小字排成一行，两端与标题对齐 -->
+  <div data-scene class="relative h-[145svh] max-lg:short:h-auto">
+    <div class="stage wrap sticky top-0 flex h-[100svh] flex-col justify-end pb-8 low:pb-6 wide:justify-start wide:pb-0 max-lg:short:static max-lg:short:h-auto max-lg:short:py-24">
+      <div data-hero class="sheet" style="--lip: 0rem">
+        <div class="mb-6 h-px bg-[var(--rule)] low:mb-4 wide:hidden short:hidden"></div>
+        <h1 class="hero-title whitespace-nowrap font-display text-hero text-ink low:text-[2.625rem] wide:text-hero-wide short:text-[3.25rem]" style={`--ems:${ems};--gaps:${title.length - 1}`}>
+          {lines.map(({ text, stop }) => <span class="block">{text}{stop && <span class="stop">{stop}</span>}</span>)}
+        </h1>
+        <div class="mt-3 wide:mt-[clamp(0.125rem,0.9svh,0.75rem)] wide:flex wide:flex-wrap wide:items-baseline wide:justify-between wide:gap-x-8">
+          <p class="text-lead text-ink wide:leading-[2.25rem]">{siteConfig.name}<span class="ml-4 text-note text-mute max-sm:hidden max-lg:short:hidden">{siteConfig.affiliation}</span></p>
+          <div class="mt-2 wide:mt-0 wide:flex wide:items-baseline wide:gap-x-7 max-lg:short:max-w-[24rem]">
+            <p class="break-keep text-note text-mute lower:hidden wide:text-[0.8125rem] wide:leading-[2.25rem] min-[1200px]:text-[0.9375rem]">{hero.lead}</p>
+            <a href="/showcase/" class="go hidden text-note wide:inline-flex">系统演示<Icon name="arrow-right" /></a>
+            <div class="mt-5 flex flex-wrap items-center gap-2 low:mt-4 lower:mt-2 wide:hidden">
+              <a href="/showcase/" class="btn-solid">系统演示</a>
+              <a href="#join" class="btn-line">加入我们</a>
+            </div>
+            {(featuredVideo.bilibiliBvid || featuredVideo.url) && (
+              <div class="mt-3 wide:mt-0"><VideoButton title={featuredVideo.title} bvid={featuredVideo.bilibiliBvid} url={assetUrl(featuredVideo.url)} desc={featuredVideo.summary} duration={featuredVideo.duration} source="src/config/site.ts" label={featuredVideo.title} /></div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {researchAreas.map((a, i) => (
+    <article data-scene id={a.id} class:list={['relative !scroll-mt-0', i === researchAreas.length - 1 ? 'h-[130svh]' : 'h-[165svh]', 'short:h-auto']}>
+      <div class="wrap sticky top-0 flex h-[100svh] flex-col justify-end pb-10 wide:justify-center wide:pb-20 short:static short:h-auto short:py-28">
+        <div class="sheet">
+          <p class="flex items-baseline gap-4 text-ink">
+            <span class="-ml-[0.055em] text-[4rem] leading-[0.9] tracking-[-0.04em] wide:text-unit">{a.unit.symbol}</span>
+            <span class="text-note text-mute">{a.unit.name}</span>
+          </p>
+          <h2 class="font-song mt-5 max-w-[34rem] text-title text-ink wide:mt-8"><Phrase text={a.title} /></h2>
+          <p class="mt-4 max-w-[31rem] text-note text-mute wide:mt-5 wide:text-body">{a.description}</p>
+          <dl class="mt-6 grid max-w-[34rem] grid-cols-[auto_auto_auto] justify-between gap-x-3 wide:mt-9 wide:flex wide:justify-start wide:gap-x-12">
+            {a.metrics.map((m) => (
+              <div class="flex flex-col-reverse justify-end">
+                <dt class="mt-1.5 text-[0.75rem] leading-normal text-mute [text-wrap:balance] sm:text-tag"><Phrase text={m.label} /></dt>
+                <dd class="whitespace-nowrap text-read text-ink">{m.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p class="mt-6 wide:mt-10">
+            <a class="go" href={`/publications/?area=${a.id}`}>该方向的 {count(a.id)} 项成果<Icon name="arrow-right" /></a>
+          </p>
+        </div>
+      </div>
+    </article>
+  ))}
+
+  <!-- 一个意图的四种计量单位：始终在最上层，文字从刻度线后面升起 -->
+  <div class="pointer-events-none absolute inset-0 hidden wide:block">
+    <div class="sticky top-0 flex h-[100svh] flex-col justify-end">
+      <nav data-rail class="bg-ground" aria-label="研究方向">
+        <div class="wrap">
+          <div class="relative h-px bg-[var(--rule)]"><div data-progress class="absolute inset-0 origin-left scale-x-0 bg-pos"></div></div>
+          <ol class="pointer-events-auto grid grid-cols-4 pb-7 pt-4">
+            {researchAreas.map((a) => (
+              <li>
+                <a data-unit href={`#${a.id}`} class="group/u inline-flex items-baseline gap-3 py-1 text-note text-faint transition-colors duration-300 hover:text-ink aria-[current]:text-ink">
+                  <span class="min-w-[2.2rem] text-[1.375rem] leading-none transition-colors duration-300 group-aria-[current]/u:text-pos">{a.unit.symbol}</span>
+                  <span>{a.unit.role}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </nav>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* 首屏标题：手机上两行；再宽就连成一句，铺满与画面同宽的一行。
+     窗口又宽又矮时字号受高度限制，余下的宽度均匀分到每个字之间，两端始终与画面对齐 */
+  [data-hero] { container-type: inline-size; }
+  @supports (width: 1cqw) {
+    @media (min-width: 640px) and (min-height: 541px), (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+      .hero-title {
+        --size: min(100cqw / var(--ems), 20svh);
+        margin-left: -0.042em;
+        font-size: var(--size);
+        line-height: 1.12;
+        letter-spacing: calc((100cqw - var(--size) * var(--ems)) / var(--gaps));
+      }
+      .hero-title > span { display: inline; }
+      .stop { margin-right: -0.46em; }
+    }
+  }
+  /* 画面立在底部刻度线上，高度约为行宽的 0.43。窗口高出来的部分七成留在标题上方、三成留在标题与画面之间，
+     大屏上文字也不会离画面太远 */
+  @media (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+    .stage {
+      --measure: calc(min(100vw, 98rem) - 2 * clamp(1.25rem, 4.4vw, 4.5rem));
+      --top: clamp(4.25rem, 9.6svh, 7.5rem);
+      padding-top: calc(var(--top) + 0.7 * max(0px, 100svh - 0.5342 * var(--measure) - 9rem - var(--top)));
+    }
+  }
+
+  /* 上图下文时，文字块自带底色，滚动时像一张纸盖过画面；--lip 为上缘渐隐的高度 */
+  .sheet {
+    position: relative;
+    isolation: isolate;
+  }
+  .sheet::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1 * var(--lip, 3.5rem)) calc(-1 * clamp(1.25rem, 4.4vw, 4.5rem)) -2.5rem;
+    background: linear-gradient(to bottom, transparent, rgb(var(--c-ground)) var(--lip, 3.5rem));
+  }
+  @media ((min-width: 1024px) and (min-aspect-ratio: 11/10)) or ((max-height: 540px) and (min-aspect-ratio: 13/10)) {
+    .sheet::before {
+      content: none;
+    }
+  }
+  /* 浏览器不支持 WebGL2 时的静态替代图，颜色跟随主题；位置由 story.ts 按画面区域给出 */
+  .poster {
+    top: var(--pic-top, 30%);
+    bottom: var(--pic-floor, 5rem);
+    -webkit-mask: url(/hero.webp) center bottom / contain no-repeat;
+    mask: url(/hero.webp) center bottom / contain no-repeat;
+  }
+</style>
+
+<script>
+  import '../scripts/story';
+</script>

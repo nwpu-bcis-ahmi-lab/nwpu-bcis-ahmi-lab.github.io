@@ -1,0 +1,158 @@
+---
+/**
+ * 合作网络：仿照脑功能连接的环图（connectivity circle）。
+ * 圆周上每一段弧是一位成员，弧长与其合作次数成正比；圆内每一根线是两人在某项成果上的一次共同署名。
+ */
+import { members, outputs, outputsOf, isCurrent } from '../lib/content';
+
+const R = 300;
+const C = 420;
+const GAP = 0.05; // 成员之间
+const GROUP_GAP = 0.1; // 身份分组之间
+const groupOf = (role: string) => (role === 'pi' || role === 'faculty' ? 'a' : role);
+
+const ids = members.map((m) => m.data.memberId);
+const index = new Map(ids.map((id, i) => [id, i]));
+
+// 逐项成果展开成两两连线
+const threads: { a: number; b: number; out: string }[] = [];
+for (const o of outputs) {
+  const who = [...new Set(o.data.authors.map((x) => x.memberId).filter((x): x is string => Boolean(x && index.has(x))))].map((x) => index.get(x)!);
+  who.sort((x, y) => x - y);
+  for (let i = 0; i < who.length; i++) for (let j = i + 1; j < who.length; j++) threads.push({ a: who[i], b: who[j], out: o.data.outputId });
+}
+const degree = ids.map((_, i) => threads.filter((t) => t.a === i || t.b === i).length);
+
+// 圆周分配：每位成员至少占一小段，其余按合作次数
+const MIN = 2;
+const weight = degree.map((d) => Math.max(MIN, d));
+const gaps = members.map((m, i) => (groupOf(m.data.role) !== groupOf(members[(i + 1) % members.length].data.role) ? GROUP_GAP : GAP));
+const free = Math.PI * 2 - gaps.reduce((s, g) => s + g, 0);
+const unit = free / weight.reduce((s, w) => s + w, 0);
+let cursor = -Math.PI / 2 - (weight[0] * unit) / 2;
+const arcs = members.map((m, i) => {
+  const from = cursor;
+  const to = from + weight[i] * unit;
+  cursor = to + gaps[i];
+  return { from, to, mid: (from + to) / 2, data: m.data };
+});
+
+const at = (ang: number, r: number) => [C + Math.cos(ang) * r, C + Math.sin(ang) * r] as const;
+const f = (v: number) => v.toFixed(1);
+
+// 每位成员的端点按对方所在方位排序，减少线的交叉
+const ends = new Map<string, number>();
+members.forEach((_, i) => {
+  const mine = threads.map((t, k) => ({ t, k })).filter(({ t }) => t.a === i || t.b === i);
+  const rel = (j: number) => { let d = arcs[j].mid - arcs[i].mid; while (d < 0) d += Math.PI * 2; return -d; };
+  mine.sort((p, q) => rel(p.t.a === i ? p.t.b : p.t.a) - rel(q.t.a === i ? q.t.b : q.t.a) || p.k - q.k);
+  const span = arcs[i].to - arcs[i].from;
+  mine.forEach(({ k }, n) => ends.set(`${i}:${k}`, arcs[i].from + (span * (n + 0.5)) / mine.length));
+});
+const lines = threads.map((t, k) => {
+  const [x0, y0] = at(ends.get(`${t.a}:${k}`)!, R - 7);
+  const [x1, y1] = at(ends.get(`${t.b}:${k}`)!, R - 7);
+  const pull = 0.16;
+  return { ...t, d: `M${f(x0)} ${f(y0)}C${f(C + (x0 - C) * pull)} ${f(C + (y0 - C) * pull)} ${f(C + (x1 - C) * pull)} ${f(C + (y1 - C) * pull)} ${f(x1)} ${f(y1)}` };
+});
+const arcPath = (a: number, b: number, r: number) => {
+  const [x0, y0] = at(a, r), [x1, y1] = at(b, r);
+  return `M${f(x0)} ${f(y0)}A${r} ${r} 0 ${b - a > Math.PI ? 1 : 0} 1 ${f(x1)} ${f(y1)}`;
+};
+/** 超过十二人时姓名沿半径排布，避免在底部挤在一起 */
+const radial = members.length > 12;
+const partners = (i: number) => new Set(threads.filter((t) => t.a === i || t.b === i).map((t) => (t.a === i ? t.b : t.a))).size;
+---
+
+<svg class="net block w-full" viewBox="0 0 840 840" role="group" aria-label="成员合作网络，线条表示共同署名">
+  <g class="threads" fill="none">
+    {lines.map((l) => <path d={l.d} data-a={ids[l.a]} data-b={ids[l.b]} data-out={l.out} />)}
+  </g>
+  {arcs.map((a, i) => {
+    // 正上方、正下方的长弧放得下横排的名字，其余沿半径排布
+    const turn = radial && !(Math.abs(Math.cos(a.mid)) < 0.12 && (a.to - a.from) * R > 90);
+    const [tx, ty] = at(a.mid, R + (turn ? 22 : 30));
+    const lean = turn ? 0 : 0.12;
+    const right = Math.cos(a.mid) >= lean, left = Math.cos(a.mid) < -lean;
+    const deg = (a.mid * 180) / Math.PI;
+    return (
+      <a
+        href={`/people/${a.data.memberId}/`}
+        data-node={a.data.memberId}
+        data-name={a.data.name}
+        data-title={a.data.title}
+        data-partners={partners(i)}
+        data-total={outputsOf(a.data.memberId).length}
+        aria-label={`${a.data.name}，${a.data.title}`}
+      >
+        <path class="hit" d={arcPath(a.from - 0.02, a.to + 0.02, R + 16)} />
+        <path class:list={['seg', !isCurrent(a.data) && 'past']} d={arcPath(a.from, a.to, R)} />
+        <text
+          x={turn ? 0 : f(tx)}
+          y={turn ? 7 : f(ty + 8)}
+          transform={turn ? `translate(${f(tx)} ${f(ty)}) rotate(${left ? deg + 180 : deg})` : undefined}
+          text-anchor={right ? 'start' : left ? 'end' : 'middle'}
+          class="font-song"
+          font-size={radial ? 21 : 24}
+        >{a.data.name}</text>
+      </a>
+    );
+  })}
+</svg>
+
+<style>
+  .threads path { stroke: rgb(var(--c-ink)); stroke-opacity: 0.34; stroke-width: 1.15; transition: stroke 0.25s, stroke-opacity 0.25s; }
+  .seg { fill: none; stroke: rgb(var(--c-ink)); stroke-width: 9; transition: stroke 0.2s; }
+  .past { stroke-opacity: 0.4; }
+  .hit { fill: none; stroke: transparent; stroke-width: 62; pointer-events: stroke; }
+  text { fill: rgb(var(--c-ink)); transition: fill 0.2s; }
+  @media (max-width: 640px) { .net { overflow: visible; } text { font-size: 26px; } .threads path { stroke-width: 1.7; } }
+  a { cursor: pointer; outline: none; }
+  a:hover .seg, a:focus-visible .seg, .net a[data-on] .seg { stroke: rgb(var(--c-pos)); stroke-opacity: 1; }
+  a:hover text, a:focus-visible text { fill: rgb(var(--c-pos)); }
+  .net[data-active] .threads path { stroke-opacity: 0.07; }
+  .net[data-active] .threads path[data-on] { stroke: rgb(var(--c-pos)); stroke-opacity: 0.95; }
+</style>
+
+<script>
+  const net = document.querySelector<SVGSVGElement>('.net');
+  const out = document.querySelector<HTMLElement>('[data-readout]');
+  if (net) {
+    const nodes = [...net.querySelectorAll<SVGAElement>('[data-node]')];
+    const threads = [...net.querySelectorAll<SVGPathElement>('.threads path')];
+    const rest = out?.innerHTML ?? '';
+    const focus = (n: SVGAElement | null) => {
+      net.toggleAttribute('data-active', Boolean(n));
+      const id = n?.dataset.node;
+      const linked = new Set<string>();
+      for (const t of threads) {
+        const on = Boolean(id && (t.dataset.a === id || t.dataset.b === id));
+        t.toggleAttribute('data-on', on);
+        if (on) linked.add(t.dataset.a === id ? t.dataset.b! : t.dataset.a!);
+      }
+      for (const m of nodes) m.toggleAttribute('data-on', linked.has(m.dataset.node!));
+      if (!out) return;
+      if (!n) out.innerHTML = rest;
+      else {
+        const { name, title, partners, total } = n.dataset;
+        out.replaceChildren();
+        const a = document.createElement('p');
+        a.className = 'font-song text-head text-ink';
+        a.textContent = name!;
+        const b = document.createElement('p');
+        b.className = 'mt-1 text-note text-mute';
+        b.textContent = title!;
+        const c = document.createElement('p');
+        c.className = 'mt-3 text-note text-mute';
+        c.textContent = `与 ${partners} 位成员合作，参与 ${total} 项成果`;
+        out.append(a, b, c);
+      }
+    };
+    for (const n of nodes) {
+      n.addEventListener('pointerenter', () => focus(n));
+      n.addEventListener('pointerleave', () => focus(null));
+      n.addEventListener('focus', () => focus(n));
+      n.addEventListener('blur', () => focus(null));
+    }
+  }
+</script>

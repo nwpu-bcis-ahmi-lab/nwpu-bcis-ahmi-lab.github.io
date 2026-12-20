@@ -1,0 +1,122 @@
+---
+import type { Field } from '../lib/forms';
+import { members } from '../lib/content';
+import Icon from './Icon.astro';
+
+export interface Props {
+  field: Field;
+  form: string;
+}
+const { field: f, form } = Astro.props;
+const id = `${form}-${f.k.replace('.', '-')}`;
+const SPAN = { 3: 'sm:col-span-3', 4: 'sm:col-span-4', 6: 'sm:col-span-6', 8: 'sm:col-span-8', 12: 'sm:col-span-12' };
+const simple = ['text', 'number', 'date', 'email', 'url', 'comma'].includes(f.type);
+const multi = ['area', 'lines', 'body'].includes(f.type);
+const inputType = f.type === 'number' || f.type === 'date' || f.type === 'email' || f.type === 'url' ? f.type : 'text';
+const ROLES = ['第一作者', '共同一作', '第二作者', '合作作者', '通讯作者', '共同通讯', '第一发明人', '第二发明人', '核心完成人', '项目负责人'];
+const iconBtn = 'p-2 text-faint transition-colors hover:text-pos';
+---
+
+<div class:list={['min-w-0', SPAN[f.span ?? 12]]} data-field={f.k} data-type={f.type} data-only={f.only}>
+  {f.type === 'check' ? (
+    <label class="inline-flex cursor-pointer items-center gap-3 py-1 text-note">
+      <input type="checkbox" id={id} data-k={f.k} class="h-[1.05rem] w-[1.05rem] accent-[rgb(var(--c-pos))]" />{f.label}
+    </label>
+  ) : (
+    <div class="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
+      <label for={simple || multi || f.type === 'select' ? id : undefined} class="text-note text-ink">{f.label}{f.required && <span class="ml-1 text-pos" aria-label="必填">*</span>}</label>
+      {f.hint && <span class="text-tag text-faint">{f.hint}</span>}
+    </div>
+  )}
+
+  {simple && (
+    <input class="field" id={id} data-k={f.k} type={inputType} placeholder={f.placeholder} inputmode={f.type === 'number' ? 'numeric' : undefined} autocomplete="off" spellcheck="false" />
+  )}
+  {multi && <textarea class="field !leading-[1.75]" id={id} data-k={f.k} rows={f.rows ?? 3} placeholder={f.placeholder}></textarea>}
+  {f.type === 'select' && (
+    <select class="field" id={id} data-k={f.k}>{f.options!.map(([v, l]) => <option value={v}>{l}</option>)}</select>
+  )}
+
+  {f.type === 'rows' && (
+    <div data-list={f.k}>
+      <div data-rows class="space-y-2.5"></div>
+      <template>
+        <div data-row class="flex items-start gap-2.5">
+          <div class="grid flex-1 gap-2.5 sm:grid-cols-[repeat(var(--n),minmax(0,1fr))]" style={`--n:${f.cols!.reduce((s, c) => s + (c.wide ? 2 : 1), 0)}`}>
+            {f.cols!.map((c) => <input class:list={['field', c.wide && 'sm:[grid-column:span_2]']} data-c={c.k} placeholder={c.label} aria-label={c.label} />)}
+          </div>
+          <button type="button" data-remove class={iconBtn} aria-label="删除这一行"><Icon name="x" class="h-4 w-4" /></button>
+        </div>
+      </template>
+      <button type="button" data-add class="go mt-3"><Icon name="plus" />添加一行</button>
+    </div>
+  )}
+
+  {f.type === 'authors' && (
+    <div data-list="authors">
+      <div data-rows class="space-y-2.5"></div>
+      <template>
+        <div data-row class="flex flex-wrap items-center gap-x-2.5 gap-y-2 rounded-[3px] bg-raise/60 p-2.5">
+          <span data-n class="w-6 text-center font-mono text-tag text-faint"></span>
+          <select class="field !w-[9.5rem]" data-c="memberId" aria-label="作者">
+            {members.map((m) => <option value={m.data.memberId}>{m.data.name}</option>)}
+            <option value="">外部作者</option>
+          </select>
+          <input class="field !w-[9.5rem]" data-c="name" placeholder="外部作者姓名" aria-label="外部作者姓名" />
+          <input class="field min-w-[8rem] !w-auto flex-1" data-c="role" placeholder="贡献，如 第一作者" aria-label="贡献" list="roles" />
+          <label class="inline-flex items-center gap-1.5 text-tag text-mute"><input type="checkbox" data-c="isEqual" class="accent-[rgb(var(--c-pos))]" />共一</label>
+          <label class="inline-flex items-center gap-1.5 text-tag text-mute"><input type="checkbox" data-c="isCorresponding" class="accent-[rgb(var(--c-pos))]" />通讯</label>
+          <span class="ml-auto flex">
+            <button type="button" data-up class={iconBtn} aria-label="上移"><Icon name="arrow-down" class="h-4 w-4 rotate-180" /></button>
+            <button type="button" data-down class={iconBtn} aria-label="下移"><Icon name="arrow-down" class="h-4 w-4" /></button>
+            <button type="button" data-remove class={iconBtn} aria-label="删除"><Icon name="x" class="h-4 w-4" /></button>
+          </span>
+        </div>
+      </template>
+      <button type="button" data-add class="go mt-3"><Icon name="plus" />添加作者</button>
+      <datalist id="roles">{ROLES.map((r) => <option value={r}></option>)}</datalist>
+    </div>
+  )}
+
+  {f.type === 'people' && (
+    <div class="flex flex-wrap gap-x-5 gap-y-1">
+      {members.map((m) => (
+        <label class="inline-flex cursor-pointer items-center gap-2 py-1 text-note"><input type="checkbox" value={m.data.memberId} data-person class="h-4 w-4 accent-[rgb(var(--c-pos))]" />{m.data.name}</label>
+      ))}
+    </div>
+  )}
+
+  {f.type === 'photo' && (
+    <div class="flex items-center gap-5" data-photo={f.k} data-folder={f.folder}>
+      <img alt="" class:list={['hidden bg-raise object-cover', f.folder === 'avatars' ? 'h-20 w-20 rounded-full' : 'h-20 w-32 rounded-[3px]']} />
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <label class="btn-line !h-10 cursor-pointer !px-5 !text-note focus-within:text-pos"><input type="file" accept="image/*" class="sr-only" />选择图片</label>
+          <button type="button" data-clear class="go" hidden>移除</button>
+        </div>
+        <p data-path class="mt-2 truncate font-mono text-tag text-faint"></p>
+      </div>
+    </div>
+  )}
+
+  {f.type === 'photos' && (
+    <div data-photos={f.k} data-folder={f.folder}>
+      <div data-rows class="space-y-2.5"></div>
+      <template>
+        <div data-row class="flex items-center gap-3">
+          <img alt="" class="h-14 w-[5.5rem] shrink-0 rounded-[3px] bg-raise object-cover" />
+          <div class="min-w-0 flex-1">
+            <input class="field" data-c="caption" placeholder="图注" aria-label="图注" />
+            <p class="mt-1 flex items-baseline gap-4 text-tag text-faint">
+              <button type="button" data-cover class="shrink-0 transition-colors hover:text-pos aria-pressed:text-pos" aria-pressed="false">设为封面</button>
+              <span data-path class="truncate font-mono"></span>
+            </p>
+          </div>
+          <button type="button" data-up class={iconBtn} aria-label="前移"><Icon name="arrow-down" class="h-4 w-4 rotate-180" /></button>
+          <button type="button" data-remove class={iconBtn} aria-label="删除"><Icon name="x" class="h-4 w-4" /></button>
+        </div>
+      </template>
+      <label class="btn-line mt-3 !h-10 cursor-pointer !px-5 !text-note focus-within:text-pos"><input type="file" accept="image/*" multiple class="sr-only" />添加照片</label>
+    </div>
+  )}
+</div>

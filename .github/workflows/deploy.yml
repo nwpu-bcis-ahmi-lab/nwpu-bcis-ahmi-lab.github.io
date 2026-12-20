@@ -1,0 +1,61 @@
+# 推送到 main 分支后，自动构建网站并发布到 GitHub Pages。
+#
+# 仓库须命名为 <账号或组织名>.github.io（全小写），网站地址就是 https://<账号或组织名>.github.io/。
+# 以后换成自己的域名：先在仓库 Settings → Pages → Custom domain 填好域名，
+# 再到 Settings → Secrets and variables → Actions → Variables 新建变量 SITE_URL，值如 https://lab.example.com。
+name: 部署到 GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只发布一次，新的推送排队等前一次完成
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取出代码
+        uses: actions/checkout@v7
+
+      - name: 确定网站地址
+        env:
+          CUSTOM_URL: ${{ vars.SITE_URL }}
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          repo="${GITHUB_REPOSITORY#*/}"
+          if [ -n "$CUSTOM_URL" ]; then
+            url="${CUSTOM_URL%/}"
+          elif [ "${repo,,}" = "$owner.github.io" ]; then
+            url="https://$owner.github.io"
+          else
+            echo "::error::仓库应命名为 $owner.github.io；若已绑定自己的域名，请在仓库变量 SITE_URL 中填写该域名"
+            exit 1
+          fi
+          echo "SITE_URL=$url" >> "$GITHUB_ENV"
+          echo "网站地址：$url"
+
+      - name: 安装依赖并构建
+        uses: withastro/action@v6
+        with:
+          node-version: 22
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 发布
+        id: deployment
+        uses: actions/deploy-pages@v5

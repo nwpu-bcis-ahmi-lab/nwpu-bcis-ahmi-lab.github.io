@@ -1,0 +1,62 @@
+---
+import '../styles/global.css';
+import songUrl from '../assets/fonts/LabSong.woff2?url';
+import displayUrl from '../assets/fonts/LabSongDisplay.woff2?url';
+import { siteConfig } from '../config/site';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Dialogs from '../components/Dialogs.astro';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  /** 首页：优先加载首屏大标题的字体 */
+  hero?: boolean;
+}
+const { title, description = siteConfig.description, hero } = Astro.props;
+const full = title ? `${title} · ${siteConfig.shortName}` : `${siteConfig.shortName} · ${siteConfig.name}`;
+---
+
+<!doctype html>
+<html lang="zh-CN" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content="zh_CN" />
+    {Astro.site && <meta property="og:image" content={new URL('/og.jpg', Astro.site).href} />}
+    <!-- 图标：.ico 给旧浏览器，支持 SVG 的浏览器用后一个；手机添加到主屏用 apple-touch-icon -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href={hero ? displayUrl : songUrl} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#121016" />
+    <meta name="generator" content={Astro.generator} />
+    <script is:inline>
+      // 首次绘制前确定主题，默认深色
+      if (localStorage.getItem('lab-theme') === 'light') {
+        document.documentElement.classList.remove('dark');
+        document.querySelector('meta[name=theme-color]').content = '#e7e5eb';
+      }
+      // 照片滚动进入视野时由灰转彩，起始的灰阶要在首次绘制前就位
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.dataset.develop = '';
+    </script>
+  </head>
+  <body class="min-h-dvh">
+    <a href="#main" class="sr-only z-50 rounded-full bg-ink px-5 py-2.5 text-note text-ground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">跳到正文</a>
+    <SiteHeader />
+    <main id="main">
+      <slot />
+    </main>
+    <SiteFooter />
+    <Dialogs />
+  </body>
+</html>
+
+<script>
+  import '../scripts/develop';
+</script>

@@ -1,0 +1,115 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import Media from '../components/Media.astro';
+import MemberFace from '../components/MemberFace.astro';
+import OutputRow from '../components/OutputRow.astro';
+import Phrase from '../components/Phrase.astro';
+import Story from '../components/Story.astro';
+import Systems from '../components/Systems.astro';
+import { siteConfig } from '../config/site';
+import { activities, ACTIVITY, isCurrent, members, outputs, systems, tally, ymd, zh } from '../lib/content';
+
+const total = tally(outputs);
+const featured = outputs.filter((o) => o.data.featured).slice(0, 5);
+const current = members.filter((m) => isCurrent(m.data));
+const alumni = members.length - current.length;
+const { recruitment, contactEmail } = siteConfig;
+// “加入我们”的大图取自某次活动，上面的三条就不再重复它
+const recent = activities.filter((a) => a.data.cover !== recruitment.photo).slice(0, 3);
+---
+
+<BaseLayout hero>
+  <Story />
+
+  <section class="wrap pt-28 lg:pt-44" aria-labelledby="h-systems">
+    <div class="mb-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-4 lg:mb-14">
+      <h2 id="h-systems" class="font-song text-title">{zh(systems.length)}套自研系统</h2>
+      <a href="/showcase/" class="go">实验视频与交互示意<Icon name="arrow-right" /></a>
+    </div>
+    <Systems />
+  </section>
+
+  <section class="wrap pt-32 lg:pt-48" aria-labelledby="h-outputs">
+    <div class="mb-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-4 lg:mb-12">
+      <h2 id="h-outputs" class="font-song text-title">近期成果</h2>
+      <a href="/publications/" class="go">论文 {total.paper}、专利 {total.patent}、软著 {total.software}<Icon name="arrow-right" /></a>
+    </div>
+    {featured.map((o) => (
+      <Fragment>
+        <trace-rule></trace-rule>
+        <OutputRow item={o.data} />
+      </Fragment>
+    ))}
+    <trace-rule></trace-rule>
+  </section>
+
+  <section class="wrap pt-32 lg:pt-48" aria-labelledby="h-people">
+    <div class="mb-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-4 lg:mb-14">
+      <h2 id="h-people" class="font-song text-title">{current.length} 位成员，{alumni} 位毕业生</h2>
+      <a href="/people/" class="go">成员与合作网络<Icon name="arrow-right" /></a>
+    </div>
+    <ul class="grid grid-cols-3 gap-x-5 gap-y-9 sm:grid-cols-4 lg:grid-cols-6 lg:gap-x-10 lg:gap-y-14">
+      {current.map(({ data: m }) => (
+        <li>
+          <a href={`/people/${m.memberId}/`} class="group/m block">
+            <MemberFace member={m} class="aspect-square w-full transition-transform duration-700 ease-out group-hover/m:-rotate-6" />
+            <p class="font-song mt-4 text-[1.25rem] leading-snug transition-colors group-hover/m:text-pos">{m.name}</p>
+            <p class="mt-0.5 text-tag text-mute">{m.title.split('·')[0].trim().replace('士研究生', '士生')}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap pt-32 lg:pt-48" aria-labelledby="h-activities">
+    <div class="mb-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-4 lg:mb-14">
+      <h2 id="h-activities" class="font-song text-title">最近发生的事</h2>
+      <a href="/activities/" class="go">全部会议与活动<Icon name="arrow-right" /></a>
+    </div>
+    <ul class="grid gap-x-8 gap-y-14 lg:grid-cols-12">
+      {recent.map(({ data: a }, i) => (
+        <li class={i === 0 ? 'lg:col-span-6' : 'lg:col-span-3'}>
+          <a href={`/activities/#${a.activityId}`} class="group/a block">
+            <div class="photo rounded-[3px]">
+              <Media src={a.cover} alt="" sizes={i === 0 ? '(min-width: 1024px) 48vw, 100vw' : '(min-width: 1024px) 24vw, 100vw'} class:list={['w-full object-cover', i === 0 ? 'aspect-[16/10]' : 'aspect-[16/10] lg:aspect-[4/5]']} />
+            </div>
+            <p class="mt-5 text-tag text-faint"><time class="font-mono" datetime={a.date}>{ymd(a.date)}</time><span class="ml-3">{ACTIVITY[a.category]}</span></p>
+            <h3 class:list={['font-song mt-2 transition-colors group-hover/a:text-pos', i === 0 ? 'max-w-[34rem] text-head' : 'text-[1.1875rem] leading-relaxed']}><Phrase text={a.title} /></h3>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="join" class="!scroll-mt-0 pt-32 lg:pt-48" aria-labelledby="h-join">
+    <div class="photo relative">
+      <Media src={recruitment.photo} alt={recruitment.photoAlt} sizes="100vw" class="aspect-[4/3] w-full object-cover object-[50%_62%] sm:aspect-[16/9] lg:aspect-[21/10]" />
+    </div>
+    <div class="wrap grid gap-x-10 gap-y-12 pt-14 lg:grid-cols-12 lg:pt-20">
+      <div class="lg:col-span-5">
+        <h2 id="h-join" class="font-song text-page">加入我们</h2>
+        <p class="mt-7 max-w-[28rem] text-body text-mute">{recruitment.intro}</p>
+        <div class="mt-9 flex flex-wrap items-center gap-x-5 gap-y-4">
+          <a class="btn-solid" href={`mailto:${contactEmail}`}>{contactEmail}</a>
+          <button type="button" class="go" data-copy={contactEmail} data-copied="已复制邮箱"><Icon name="copy" />复制邮箱</button>
+        </div>
+      </div>
+      <div class="lg:col-span-6 lg:col-start-7">
+        {recruitment.positions.map((p) => (
+          <Fragment>
+            <trace-rule></trace-rule>
+            <div class="py-8">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
+                <h3 class="font-song text-head">{p.role}</h3>
+                {p.note && <p class="text-note text-mute">{p.note}</p>}
+              </div>
+              <p class="mt-3 max-w-prose text-note text-mute">{p.detail}</p>
+            </div>
+          </Fragment>
+        ))}
+        <trace-rule></trace-rule>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

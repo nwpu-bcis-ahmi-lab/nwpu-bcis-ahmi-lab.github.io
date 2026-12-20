@@ -1,0 +1,116 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Demo from '../components/Demo.astro';
+import Icon from '../components/Icon.astro';
+import Media from '../components/Media.astro';
+import Phrase from '../components/Phrase.astro';
+import VideoButton from '../components/VideoButton.astro';
+import { areaById } from '../config/site';
+import { memberById, outputById, splitName, systems, zh, CATEGORY } from '../lib/content';
+import { assetUrl, fullSize, resized } from '../lib/oss';
+import { mediaInfo } from '../lib/media';
+
+const list = await Promise.all(systems.map(async (entry) => ({ id: entry.id, s: entry.data, ...splitName(entry.data.title), poster: (await mediaInfo(entry.data.cover)).src, Content: (await render(entry)).Content })));
+/** 论文里的结构图与曲线：白底，完整显示 */
+const figure = (src: string) => src.startsWith('oss:research/') && src.endsWith('.png');
+---
+
+<BaseLayout title="系统演示" description="BCIS-AHMI Lab 的脑控移动机器人、脑控水下航行器与脑控车辆：实验视频、控制框架与可交互的原理示意。">
+  <section class="wrap pt-32 lg:pt-40">
+    <h1 class="font-song text-page">系统演示</h1>
+    <p class="mt-7 max-w-[34rem] text-body text-mute">{zh(list.length)}套自研系统，从实验室的地面、水下，到科普展厅的大屏。有视频的是实验录像，有滑杆的是原理示意；示意中的数据是模拟的，实测结果以论文为准。</p>
+    <nav class="mt-14 lg:mt-20" aria-label="系统列表">
+      {list.map(({ s, name, rest }) => (
+        <Fragment>
+          <trace-rule></trace-rule>
+          <a href={`#${s.showcaseId}`} class="group/i grid gap-x-10 gap-y-1 py-6 lg:grid-cols-12 lg:items-baseline">
+            <span class="font-song text-[clamp(1.5rem,1.2rem+1.2vw,2.25rem)] leading-tight transition-colors group-hover/i:text-pos lg:col-span-5">{name}</span>
+            <span class="text-note text-mute lg:col-span-7">{rest || s.subtitle}</span>
+          </a>
+        </Fragment>
+      ))}
+      <trace-rule></trace-rule>
+    </nav>
+  </section>
+
+  {list.map(({ id, s, name, rest, poster, Content }) => {
+    const area = s.researchArea ? areaById.get(s.researchArea) : undefined;
+    const team = s.members.map((m) => memberById.get(m)).filter((m) => m !== undefined);
+    const refs = s.relatedOutputs.map((o) => outputById.get(o)).filter((o) => o !== undefined);
+    const photos = s.gallery.length ? s.gallery : [{ src: s.cover, caption: s.title }];
+    return (
+      <article id={s.showcaseId} class="wrap pt-36 lg:pt-56" aria-labelledby={`h-${s.showcaseId}`}>
+        <div class="grid items-end gap-x-10 gap-y-6 lg:grid-cols-12">
+          <div class="lg:col-span-8">
+            <h2 id={`h-${s.showcaseId}`} class="font-song text-[clamp(2.5rem,1.5rem+3.6vw,4.75rem)] leading-[1.1]">{name}</h2>
+            <p class="mt-4 text-lead text-mute"><Phrase text={rest || s.subtitle} /></p>
+          </div>
+          <p class="text-note text-mute lg:col-span-4 lg:text-right">{area && <a class="transition-colors hover:text-pos" href={`/publications/?area=${area.id}`}>{area.unit.role}方向</a>}<span class="ml-3 font-mono text-tag text-faint">{s.year}</span></p>
+        </div>
+
+        <div class="mt-10 lg:mt-14">
+          {s.demoType ? <Demo type={s.demoType} /> : s.videoUrl ? (
+            <video class="aspect-video w-full rounded-[3px] bg-film object-cover" src={assetUrl(s.videoUrl)} poster={poster} controls playsinline preload="none" aria-label={`${s.title}演示视频`}></video>
+          ) : (
+            <div class="photo rounded-[3px]"><Media src={s.cover} alt={s.title} sizes="100vw" class="aspect-[16/9] w-full object-cover" /></div>
+          )}
+        </div>
+
+        <div class="mt-16 grid gap-x-10 gap-y-12 lg:mt-24 lg:grid-cols-12">
+          <div class="lg:col-span-6">
+            <div class="prose"><Content /></div>
+            {!s.videoUrl && <div class="mt-7"><VideoButton title={s.title} bvid={s.videoBvid} desc={s.subtitle} duration={s.videoDuration} source={`src/content/showcase/${id}.md`} label="播放实验视频" /></div>}
+          </div>
+          <div class="lg:col-span-5 lg:col-start-8">
+            <dl>
+              {s.metrics.map((m) => (
+                <div>
+                  <trace-rule></trace-rule>
+                  <div class="flex items-baseline justify-between gap-6 py-4"><dt class="text-note text-mute">{m.label}</dt><dd class="text-read">{m.value}</dd></div>
+                </div>
+              ))}
+              <trace-rule></trace-rule>
+            </dl>
+          </div>
+        </div>
+
+        <ul class:list={['mt-16 grid gap-5 lg:mt-24', photos.length > 1 && 'sm:grid-cols-2', photos.length > 2 && 'lg:grid-cols-4']}>
+          {photos.map((p, i) => (
+            <li class:list={[photos.length > 2 && i === 0 && 'sm:col-span-2 lg:row-span-2', photos.length === 4 && i === 3 && 'sm:col-span-2']}>
+              {p.video ? (
+                <button type="button" data-video data-title={p.caption} data-url={assetUrl(p.video)} data-poster={resized(p.src, 1600)} class="block w-full text-left" aria-label={`播放视频：${p.caption}`}>
+                  <span class="photo relative block rounded-[3px]">
+                    <Media src={p.src} alt="" sizes={i === 0 ? '(min-width: 1024px) 48vw, 100vw' : '(min-width: 1024px) 24vw, 50vw'} class="aspect-[16/10] w-full object-cover" />
+                    <span class="absolute inset-0 grid place-items-center"><span class="grid h-14 w-14 place-items-center rounded-full bg-film/70 text-bone"><Icon name="play" class="h-5 w-5" /></span></span>
+                  </span>
+                  <span class="mt-3 block text-tag text-mute">{p.caption}</span>
+                </button>
+              ) : (
+                <a href={fullSize(p.src)} data-lightbox={s.showcaseId} data-caption={p.caption} class="block">
+                  <span class:list={['block overflow-hidden rounded-[3px]', figure(p.src) ? 'plate' : 'photo']}><Media src={p.src} alt={p.caption} sizes={i === 0 ? '(min-width: 1024px) 48vw, 100vw' : '(min-width: 1024px) 24vw, 50vw'} class:list={[photos.length === 4 && i === 3 ? 'aspect-[16/10] w-full sm:aspect-[3.3/1]' : 'aspect-[16/10] w-full', figure(p.src) ? 'object-contain p-4' : 'object-cover']} /></span>
+                  <span class="mt-3 block text-tag text-mute">{p.caption}</span>
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+
+        <div class="mt-16 grid gap-x-10 gap-y-10 lg:mt-20 lg:grid-cols-12">
+          <div class="lg:col-span-5">
+            <h3 class="font-song text-head">参与成员</h3>
+            <p class="mt-4 text-note">{team.map((m, i) => <span class="whitespace-nowrap"><a class="text-ink transition-colors hover:text-pos" href={`/people/${m.memberId}/`}>{m.name}</a>{i < team.length - 1 && '，'}</span>)}</p>
+          </div>
+          {refs.length > 0 && <div class="lg:col-span-7">
+            <h3 class="font-song text-head">相关成果</h3>
+            <ul class="mt-4 space-y-3">
+              {refs.map((o) => (
+                <li class="text-note"><a class="group/o grid gap-x-6 sm:grid-cols-[7.5rem_1fr]" href={`/publications/#${o.outputId}`}><span class="text-faint">{o.venueShort ?? CATEGORY[o.category].label}</span><span class="text-ink transition-colors group-hover/o:text-pos">{o.title}</span></a></li>
+              ))}
+            </ul>
+          </div>}
+        </div>
+      </article>
+    );
+  })}
+</BaseLayout>

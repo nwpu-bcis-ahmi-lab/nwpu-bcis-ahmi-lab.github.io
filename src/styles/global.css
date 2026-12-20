@@ -1,0 +1,180 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------- 字体 ----------
+   Lab Song：思源宋体 Regular（OFL），构建时自动裁剪到页面实际用到的字形。
+   B612：空客为驾驶舱显示屏定制的开源字体（OFL）。unicode-range 排除了中文引号、
+   破折号、省略号与间隔号，让它们回到中文字体，保持全角。 */
+@font-face {
+  font-family: 'Lab Song';
+  src: url('../assets/fonts/LabSong.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+/* 同一款宋体的细字重，只用于首屏大标题：字大时笔画与画面的线稿相称 */
+@font-face {
+  font-family: 'Lab Song Display';
+  src: url('../assets/fonts/LabSongDisplay.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'B612';
+  src: url('@fontsource/b612/files/b612-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00B6, U+00B8-00FF, U+0131, U+2013, U+2212;
+}
+@font-face {
+  font-family: 'B612';
+  src: url('@fontsource/b612/files/b612-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00B6, U+00B8-00FF, U+0131, U+2013, U+2212;
+}
+@font-face {
+  font-family: 'B612 Mono';
+  src: url('@fontsource/b612-mono/files/b612-mono-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00B6, U+00B8-00FF, U+0131, U+2013, U+2212;
+}
+
+/* ---------- 主题 ----------
+   neg / pos 取自脑地形图惯用的发散色图：负电位偏蓝，正电位偏红。
+   全站的颜色只用来表示“活动”：界面静息时是中性的，被触发时才有颜色。 */
+@layer base {
+  :root {
+    color-scheme: light;
+    --c-ground: 231 229 235;
+    --c-raise: 242 241 245;
+    --c-ink: 27 23 32;
+    --c-mute: 84 77 92;
+    --c-faint: 106 99 114;
+    --c-neg: 47 67 201;
+    --c-pos: 192 50 41;
+    --rule: rgb(27 23 32 / 0.2);
+  }
+  .dark {
+    color-scheme: dark;
+    --c-ground: 18 16 22;
+    --c-raise: 28 25 34;
+    --c-ink: 237 233 228;
+    --c-mute: 176 169 178;
+    --c-faint: 137 130 143;
+    --c-neg: 158 176 255;
+    --c-pos: 255 160 140;
+    --rule: rgb(237 233 228 / 0.18);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: rgb(var(--c-faint) / 0.5) transparent;
+    background: rgb(var(--c-ground));
+  }
+  body {
+    @apply bg-ground font-sans text-body text-ink antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-wrap: anywhere;
+    line-break: strict;
+  }
+  ::selection {
+    background: rgb(var(--c-pos));
+    color: rgb(var(--c-ground));
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-pos));
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+  h1, h2, h3, h4 { font-weight: inherit; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  dialog { color: inherit; }
+  [id] { scroll-margin-top: 6.5rem; }
+  [hidden] { display: none !important; }
+  summary { list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[98rem]; padding-inline: clamp(1.25rem, 4.4vw, 4.5rem); }
+
+  .font-song,
+  .font-display { font-weight: 400; font-synthesis: none; letter-spacing: 0.005em; }
+
+  .btn {
+    @apply inline-flex h-12 items-center justify-center gap-2.5 whitespace-nowrap rounded-full px-6 text-[0.9375rem] transition-colors duration-200;
+  }
+  .btn-solid { @apply btn bg-ink text-ground hover:bg-pos; }
+  .btn-line { @apply btn text-ink; box-shadow: inset 0 0 0 1px var(--rule); }
+  .btn-line:hover { box-shadow: inset 0 0 0 1px rgb(var(--c-pos)); @apply text-pos; }
+
+  /* 正文里的链接：静息为细线，触发时变色 */
+  .link {
+    @apply text-ink transition-colors duration-150;
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.32em;
+  }
+  .link:hover { @apply text-pos; text-decoration-color: currentColor; }
+
+  .go { @apply inline-flex items-center gap-2 text-note text-ink transition-colors duration-150 hover:text-pos; }
+  .go svg { @apply h-4 w-4 transition-transform duration-300 ease-out; }
+  .go:hover svg { transform: translateX(0.3rem); }
+
+  .rule-t { border-top: 1px solid var(--rule); }
+  .rule-b { border-bottom: 1px solid var(--rule); }
+
+  .field {
+    @apply w-full rounded-[3px] bg-raise px-3.5 py-2.5 text-[0.9375rem] leading-normal text-ink outline-none transition-shadow duration-150;
+    box-shadow: inset 0 0 0 1px var(--rule);
+  }
+  .field::placeholder { color: rgb(var(--c-faint)); }
+  .field:hover { box-shadow: inset 0 0 0 1px rgb(var(--c-ink) / 0.38); }
+  .field:focus { box-shadow: inset 0 0 0 1.5px rgb(var(--c-pos)); }
+  select.field { @apply appearance-none pr-9; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%); background-position: right 1.05rem center, right 0.75rem center; background-size: 0.32rem 0.32rem; background-repeat: no-repeat; }
+
+  /* 分类切换：选中项前的点与导航栏一致，表示“念头”停在这里 */
+  .tab { @apply relative inline-flex items-center gap-2 py-2 text-note text-mute transition-colors duration-150 hover:text-ink; }
+  .tab::before { content: ''; @apply h-1.5 w-1.5 rounded-full bg-pos; opacity: 0; transform: scale(0); margin-right: -0.875rem; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+  .tab[aria-pressed='true'], .tab[aria-selected='true'], .tab[aria-current] { @apply text-ink; }
+  .tab[aria-pressed='true']::before, .tab[aria-selected='true']::before, .tab[aria-current]::before { opacity: 1; transform: scale(1); margin-right: 0; }
+
+  /* 照片滚动进入视野后由灰渐渐转彩（src/scripts/develop.ts），显色后不再变回；成员头像不在此列，始终彩色 */
+  .photo img { transition: filter 1.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
+  [data-develop] .photo:not([data-seen], :hover, :focus-visible) img { filter: grayscale(1) contrast(1.04) brightness(0.92); }
+  .photo:hover img, .photo:focus-visible img { transform: scale(1.015); }
+  .photo { overflow: hidden; }
+}
+
+/* 成员照片多为白底证件照，始终显示彩色；正片叠底让白底融进圆形衬底 */
+.face { background: rgb(var(--c-raise)); }
+.dark .face { background: rgb(236 233 234); } /* 接近中性的亮底，肤色才不会发灰 */
+.face img { mix-blend-mode: multiply; }
+
+/* 论文配图是白底线稿，配一块与底色一致的衬板，深色主题下略微压暗 */
+.plate { background: #f4f7fa; }
+.dark .plate { filter: brightness(0.88); }
+
+trace-rule { display: block; position: relative; height: 1px; background: var(--rule); }
+trace-rule > canvas { position: absolute; left: 0; width: 100%; pointer-events: none; }
+trace-rule[data-live] { background: transparent; }
+
+@media print { .photo img { filter: none !important; } }
+
+/* ---------- 页面切换 ---------- */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: vt-out 0.16s ease-out both; }
+::view-transition-new(root) { animation: vt-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
+.vt-head { view-transition-name: site-head; }
+.vt-dot { view-transition-name: here; }
+::view-transition-group(here) { animation-duration: 0.5s; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  @view-transition { navigation: none; }
+}

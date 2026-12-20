@@ -1,0 +1,27 @@
+---
+/** 图片：自动补齐宽高（避免抖动）、懒加载，正式构建时输出 WebP 多档 */
+import { mediaInfo } from '../lib/media';
+
+export interface Props {
+  src: string;
+  alt: string;
+  sizes?: string;
+  class?: string;
+  eager?: boolean;
+}
+const { src, alt, sizes = '100vw', class: className, eager = false } = Astro.props;
+const m = await mediaInfo(src);
+---
+
+<img
+  src={m.src}
+  srcset={m.srcset}
+  sizes={m.srcset ? sizes : undefined}
+  width={m.width}
+  height={m.height}
+  alt={alt}
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={eager ? 'high' : undefined}
+  decoding="async"
+  class={className}
+/>

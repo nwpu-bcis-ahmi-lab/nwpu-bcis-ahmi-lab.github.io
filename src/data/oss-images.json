@@ -1,0 +1,374 @@
+{
+  "activities/2018-cbme/01.jpg": [
+    1440,
+    1080
+  ],
+  "activities/2022-aim/talk.jpg": [
+    2400,
+    1430
+  ],
+  "activities/2022-ises/slide.jpg": [
+    2400,
+    1272
+  ],
+  "activities/2022-ises/talk.jpg": [
+    2400,
+    1304
+  ],
+  "activities/2023-ceisee/talk.jpg": [
+    2400,
+    1800
+  ],
+  "activities/2023-ceisee/venue.jpg": [
+    1702,
+    1276
+  ],
+  "activities/2024-cste/certificates.jpg": [
+    1707,
+    1130
+  ],
+  "activities/2024-cste/slide.jpg": [
+    1706,
+    1279
+  ],
+  "activities/2024-cste/talk.jpg": [
+    1706,
+    1279
+  ],
+  "activities/2024-cste/venue.jpg": [
+    1920,
+    1440
+  ],
+  "activities/2024-edunine/certificate.jpg": [
+    1600,
+    1086
+  ],
+  "activities/2024-iconip/slide.jpg": [
+    1113,
+    625
+  ],
+  "activities/2024-iconip/talk.jpg": [
+    1113,
+    625
+  ],
+  "activities/2025-bacomics/certificate.jpg": [
+    1040,
+    780
+  ],
+  "activities/2025-bacomics/meeting.jpg": [
+    1050,
+    700
+  ],
+  "activities/2025-bci-conference/01.jpg": [
+    1921,
+    1080
+  ],
+  "activities/2025-class/first-meeting.jpg": [
+    1440,
+    1080
+  ],
+  "activities/2025-class/graduation.jpg": [
+    1620,
+    1080
+  ],
+  "activities/2025-class/outing.jpg": [
+    1440,
+    1080
+  ],
+  "activities/2025-class/pennant.jpg": [
+    1080,
+    1440
+  ],
+  "activities/2025-class/plaque-2024.jpg": [
+    1440,
+    1080
+  ],
+  "activities/2025-defense/01.jpg": [
+    1440,
+    1080
+  ],
+  "activities/2025-group/01.jpg": [
+    1440,
+    1080
+  ],
+  "activities/2026-dinner/2026-09-20.jpg": [
+    1440,
+    1080
+  ],
+  "activities/2026-dinner/2026-11-01.jpg": [
+    1707,
+    1280
+  ],
+  "activities/2026-icraic/ni-weihang.jpg": [
+    1706,
+    1140
+  ],
+  "activities/2026-icraic/venue.jpg": [
+    1920,
+    1080
+  ],
+  "activities/2026-icraic/wei-fengxingyu.jpg": [
+    2400,
+    1800
+  ],
+  "activities/2026-raits/certificate.jpg": [
+    2400,
+    1800
+  ],
+  "activities/2026-raits/podium.jpg": [
+    1800,
+    2400
+  ],
+  "activities/2026-raits/talk.jpg": [
+    2400,
+    1800
+  ],
+  "activities/2026-raits/venue.jpg": [
+    1800,
+    2400
+  ],
+  "activities/2026-weihai/01.jpg": [
+    1620,
+    1080
+  ],
+  "people/chen-yitong.jpg": [
+    295,
+    295
+  ],
+  "people/dong-yanwei.jpg": [
+    800,
+    800
+  ],
+  "people/fu-peirong.jpg": [
+    192,
+    192
+  ],
+  "people/li-hongqi.jpg": [
+    800,
+    800
+  ],
+  "people/ma-haiyang.jpg": [
+    800,
+    800
+  ],
+  "people/ma-ruidong.jpg": [
+    800,
+    800
+  ],
+  "people/ni-weihang.jpg": [
+    800,
+    800
+  ],
+  "people/qiu-jiakun.jpg": [
+    167,
+    167
+  ],
+  "people/tang-yingzhe.jpg": [
+    133,
+    133
+  ],
+  "people/wang-yujuan.jpg": [
+    413,
+    413
+  ],
+  "people/wang-zedong.jpg": [
+    319,
+    319
+  ],
+  "people/wei-fengxingyu.jpg": [
+    124,
+    124
+  ],
+  "people/zhang-haodong.jpg": [
+    768,
+    768
+  ],
+  "people/zheng-huiyao.jpg": [
+    134,
+    134
+  ],
+  "people/zhou-shiying.jpg": [
+    800,
+    800
+  ],
+  "people/zhu-jiapeng.jpg": [
+    800,
+    800
+  ],
+  "research/ai-earthquake-pipeline.png": [
+    2400,
+    970
+  ],
+  "research/auv-adaptive-smc.png": [
+    1759,
+    735
+  ],
+  "research/auv-motion-control-review.png": [
+    675,
+    379
+  ],
+  "research/auv-thrusters.png": [
+    1064,
+    857
+  ],
+  "research/auv-tracking.png": [
+    2000,
+    773
+  ],
+  "research/brain-control-behavior.png": [
+    726,
+    232
+  ],
+  "research/coupled-nmm-ssvep.png": [
+    2000,
+    818
+  ],
+  "research/data-glove-gesture.png": [
+    2000,
+    975
+  ],
+  "research/data-glove-review.png": [
+    682,
+    277
+  ],
+  "research/discrete-ismc.png": [
+    1412,
+    292
+  ],
+  "research/double-power-smc.png": [
+    1824,
+    929
+  ],
+  "research/driver-state-survey.png": [
+    1286,
+    352
+  ],
+  "research/dual-tsst.png": [
+    2000,
+    656
+  ],
+  "research/emergency-braking.png": [
+    1490,
+    1073
+  ],
+  "research/fuzzy-benchmark.png": [
+    741,
+    425
+  ],
+  "research/hcft.png": [
+    1721,
+    787
+  ],
+  "research/mcrbm-cnn.png": [
+    1209,
+    511
+  ],
+  "research/mobile-robots-review.png": [
+    1377,
+    677
+  ],
+  "research/mpc-brain-driving.png": [
+    1352,
+    721
+  ],
+  "research/mpc-lateral-error.png": [
+    1352,
+    800
+  ],
+  "research/mpc-mobile-robot.png": [
+    592,
+    436
+  ],
+  "research/mtc-csnet.png": [
+    1628,
+    1037
+  ],
+  "research/navigation-compare.png": [
+    1133,
+    637
+  ],
+  "research/operator-model.png": [
+    2000,
+    893
+  ],
+  "research/robust-teleoperation.png": [
+    2000,
+    774
+  ],
+  "research/self-contrastive-anomaly.png": [
+    1286,
+    535
+  ],
+  "research/shared-control-loop.png": [
+    2000,
+    416
+  ],
+  "research/shared-stimulus.png": [
+    1387,
+    529
+  ],
+  "research/smc-nmpc.png": [
+    2000,
+    558
+  ],
+  "research/smc-response.png": [
+    2000,
+    336
+  ],
+  "research/ssvep-simulation.png": [
+    1048,
+    814
+  ],
+  "research/transformer-eeg-survey.png": [
+    2000,
+    744
+  ],
+  "research/uav-yolov9.jpg": [
+    1742,
+    750
+  ],
+  "systems/ai-earthquake/onsite-2.jpg": [
+    1440,
+    900
+  ],
+  "systems/ai-earthquake/onsite-video-2.jpg": [
+    960,
+    544
+  ],
+  "systems/ai-earthquake/onsite.jpg": [
+    2400,
+    1500
+  ],
+  "systems/brain-auv/simulation.jpg": [
+    885,
+    523
+  ],
+  "systems/brain-auv/video-poster.jpg": [
+    1664,
+    936
+  ],
+  "systems/brain-driving/cover.png": [
+    1880,
+    1240
+  ],
+  "systems/brain-driving/simulator.jpg": [
+    779,
+    529
+  ],
+  "systems/brain-robot/controller-board.jpg": [
+    333,
+    445
+  ],
+  "systems/brain-robot/experiment.jpg": [
+    822,
+    612
+  ],
+  "systems/brain-robot/simulation.jpg": [
+    624,
+    467
+  ],
+  "systems/brain-robot/video-poster.jpg": [
+    1920,
+    1080
+  ]
+}
