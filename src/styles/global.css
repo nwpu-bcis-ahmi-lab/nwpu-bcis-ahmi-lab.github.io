@@ -149,6 +149,13 @@
   .photo { overflow: hidden; }
 }
 
+/* 成员页正文：条目很多的清单（如审稿期刊）改用小字，放得下时分成两栏，顺序先左后右 */
+.roster { max-width: none; }
+.roster > * { max-width: 38rem; }
+.roster h4 { font-size: 1.0625rem; margin: 1.6em 0 0.35em; }
+.roster > ul:has(> :nth-child(9)) { max-width: none; columns: 2 19rem; column-gap: 2rem; font-size: 0.875rem; line-height: 1.65; margin-top: 0.75em; }
+.roster > ul:has(> :nth-child(9)) > li { break-inside: avoid; margin-block: 0; padding-block: 0.24rem; }
+
 /* 成员照片多为白底证件照，始终显示彩色；正片叠底让白底融进圆形衬底 */
 .face { background: rgb(var(--c-raise)); }
 .dark .face { background: rgb(236 233 234); } /* 接近中性的亮底，肤色才不会发灰 */

@@ -51,6 +51,7 @@ function openVideo(b: HTMLElement) {
     const v = document.createElement('video');
     v.src = url;
     v.controls = true;
+    v.setAttribute('controlslist', 'nodownload');
     v.autoplay = true;
     v.playsInline = true;
     if (poster) v.poster = poster;
@@ -62,6 +63,10 @@ function openVideo(b: HTMLElement) {
   video.showModal();
 }
 video.addEventListener('close', () => $('[data-stage]', video).replaceChildren());
+// 视频只供在线观看：播放器菜单里不放下载，右键也不给“视频另存为”；直接打开视频地址由 OSS 防盗链拒绝（见 README）
+document.addEventListener('contextmenu', (e) => {
+  if (e.target instanceof HTMLVideoElement) e.preventDefault();
+}, true);
 
 // ---------- 图片 ----------
 const photo = $<HTMLDialogElement>('#dlg-photo');

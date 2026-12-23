@@ -106,7 +106,7 @@ const showcase = defineCollection({
     title: z.string(),
     subtitle: z.string(),
     year: z.number(),
-    // 不属于四个研究方向的系统（如 AI 地震科普系统）可以留空
+    // 不属于上述研究方向的系统可以留空
     researchArea: z.string().optional(),
     featured: z.boolean().default(false),
     // 草稿不会出现在网站上

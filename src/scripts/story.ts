@@ -52,6 +52,7 @@ const SIZE = [
   { w: 3.8, h: 3.1, c: 0 },
   { w: 4.2, h: 2.4, c: 0.05 },
   { w: 2.5, h: 1.55, c: -0.1 },
+  { w: 3.2, h: 3.5, c: 0 },
 ];
 
 const REST: Pose = { x: 0, y: 0, scale: 1, yaw: 0, pitch: 0 };
@@ -67,6 +68,7 @@ function layout(aspect: number): Pose[] {
       { x: w * (0.47 + right), y: 0.05, scale: k, yaw: 0.35, pitch: -0.95 },
       { x: w * (0.5 + right), y: 0.05, scale: 0.98 * k, yaw: 0, pitch: 0 },
       { x: w * (0.47 + right), y: 0.22, scale: 1.62 * k, yaw: 0.5, pitch: 0.2, roll: 0.5, mirror: true },
+      { x: w * (0.465 + right * 0.4), y: 0.1, scale: 0.95 * k, yaw: -0.62, pitch: 0.56 },
     ];
   }
   const ceiling = HALF_H * (1 - (2 * 76) / canvas.clientHeight);
@@ -81,6 +83,7 @@ function layout(aspect: number): Pose[] {
     { x: 0, ...fit[2], yaw: 0.35, pitch: -0.95 },
     { x: 0, ...fit[3], yaw: 0, pitch: 0 },
     { x: fit[4].scale * 0.24, ...fit[4], yaw: 0.5, pitch: 0.2, roll: 0.5, mirror: true },
+    { x: 0, ...fit[5], yaw: -0.62, pitch: 0.56 },
   ];
 }
 
@@ -155,7 +158,7 @@ function update() {
   const s = progress();
   if (field) {
     field.stageTarget = s;
-    field.gripTarget = s > 3.82 ? 1 : 0;
+    field.gripTarget = s > 3.82 && s < 4.4 ? 1 : 0;
   }
   marks.style.opacity = s > 0.02 ? String(1 - smooth(0.02, 0.22, s)) : '';
   // 静态替代图只属于首屏，往下滚动时淡出，不压在后面的文字下

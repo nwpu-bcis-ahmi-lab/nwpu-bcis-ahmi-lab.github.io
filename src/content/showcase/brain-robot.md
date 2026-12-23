@@ -8,7 +8,7 @@ featured: true
 order: 1
 cover: "oss:systems/brain-robot/video-poster.jpg"
 gallery:
-  - src: "oss:systems/brain-robot/experiment.jpg"
+  - src: "oss:systems/brain-robot/navigation-lab.jpg"
     caption: "真实环境中的脑控导航实验：起点、障碍物与目的地"
   - src: "oss:research/robust-teleoperation.png"
     caption: "分层鲁棒预测控制框架：脑机接口、模型预测控制与滑模控制"

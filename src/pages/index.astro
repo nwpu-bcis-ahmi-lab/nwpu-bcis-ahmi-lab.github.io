@@ -8,7 +8,7 @@ import Phrase from '../components/Phrase.astro';
 import Story from '../components/Story.astro';
 import Systems from '../components/Systems.astro';
 import { siteConfig } from '../config/site';
-import { activities, ACTIVITY, isCurrent, members, outputs, systems, tally, ymd, zh } from '../lib/content';
+import { activities, ACTIVITY, activityHref, isCurrent, members, outputs, systems, tally, ymd, zh } from '../lib/content';
 
 const total = tally(outputs);
 const featured = outputs.filter((o) => o.data.featured).slice(0, 5);
@@ -65,12 +65,15 @@ const recent = activities.filter((a) => a.data.cover !== recruitment.photo).slic
   <section class="wrap pt-32 lg:pt-48" aria-labelledby="h-activities">
     <div class="mb-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-4 lg:mb-14">
       <h2 id="h-activities" class="font-song text-title">最近发生的事</h2>
-      <a href="/activities/" class="go">全部会议与活动<Icon name="arrow-right" /></a>
+      <p class="flex flex-wrap gap-x-9 gap-y-1">
+        <a href="/activities/" class="go">会议活动<Icon name="arrow-right" /></a>
+        <a href="/life/" class="go">团队生活<Icon name="arrow-right" /></a>
+      </p>
     </div>
     <ul class="grid gap-x-8 gap-y-14 lg:grid-cols-12">
       {recent.map(({ data: a }, i) => (
         <li class={i === 0 ? 'lg:col-span-6' : 'lg:col-span-3'}>
-          <a href={`/activities/#${a.activityId}`} class="group/a block">
+          <a href={activityHref(a)} class="group/a block">
             <div class="photo rounded-[3px]">
               <Media src={a.cover} alt="" sizes={i === 0 ? '(min-width: 1024px) 48vw, 100vw' : '(min-width: 1024px) 24vw, 100vw'} class:list={['w-full object-cover', i === 0 ? 'aspect-[16/10]' : 'aspect-[16/10] lg:aspect-[4/5]']} />
             </div>

@@ -22,12 +22,28 @@ export const siteConfig = {
   enName: 'Brain-Computer Interface Systems & Advanced Human-Machine Interaction Lab',
   description:
     'BCIS-AHMI Lab 隶属西北工业大学软件学院，研究智能人机交互与脑控智能系统：从脑电机理建模、神经信号解码、多模态感知到脑机协同控制，应用于移动机器人、车辆与水下航行器。',
+  /** 研究团队页的课题组介绍 */
+  mission:
+    '本课题组的研究旨在于构建新一代自然人机交互范式。我们聚焦于“脑控智能系统”这一前沿，通过非侵入式脑机接口实现信号的获取与处理，直接解读用户意图；同时，结合智能人机交互技术感知用户上下文，形成融合多维信息的“智能体”。在此基础上，我们运用深度学习、系统建模与仿真及先进控制理论，为机器人、外骨骼等复杂动力学设备赋予一个能够理解、学习并预测用户意图的“智能大脑”，最终通过自主开发的软件系统平台，实现闭环的、柔顺的人机协同作业。',
   establishedYear: 2021,
   /** 首屏课题组名称下方的单位 */
   affiliation: '西北工业大学软件学院',
   /** 页脚中显示的单位与所在地 */
-  affiliations: ['西北工业大学软件学院，陕西西安', '西北工业大学太仓长三角研究院，江苏太仓'],
+  affiliations: ['西北工业大学软件学院，陕西西安'],
   contactEmail: 'lihongqi@nwpu.edu.cn',
+  /** 各页常驻的“联系我们”：按来意分开，点开即可写信，subject 是预填的邮件标题 */
+  contact: [
+    {
+      title: '加入我们',
+      detail: '硕士研究生与本科生科研训练。来信请附个人简历、成绩单和一份简短的研究陈述。',
+      subject: '申请加入课题组：姓名，学校与专业',
+    },
+    {
+      title: '项目合作',
+      detail: '欢迎脑机接口、人机交互与软件系统方向的合作。来信请说明需求、应用场景与时间安排。',
+      subject: '项目合作：单位，合作方向',
+    },
+  ],
   /** 留空则不显示电话 */
   phone: '',
 
@@ -55,6 +71,8 @@ export const siteConfig = {
     // 部署在 GitHub Pages 时，仓库名须为 <账号或组织名>.github.io；换了名字请同步修改这里
     repoUrl: 'https://github.com/nwpu-bcis-ahmi-lab/nwpu-bcis-ahmi-lab.github.io',
     branch: 'main',
+    /** 组织内的私有仓库，README 里放成员填报的解锁链接，见 README“成员填报只对组织成员开放” */
+    membersUrl: 'https://github.com/nwpu-bcis-ahmi-lab/members',
   },
 
   /**
@@ -70,13 +88,15 @@ export const siteConfig = {
   },
 
   navItems: [
+    { label: '首页', enLabel: 'Home', href: '/' },
     { label: '研究团队', enLabel: 'People', href: '/people/' },
     { label: '科研成果', enLabel: 'Publications', href: '/publications/' },
-    { label: '系统演示', enLabel: 'Systems', href: '/showcase/' },
-    { label: '会议活动', enLabel: 'Activities', href: '/activities/' },
+    { label: '应用成果', enLabel: 'Applications', href: '/showcase/' },
+    { label: '会议活动', enLabel: 'Events', href: '/activities/' },
+    { label: '团队生活', enLabel: 'Life', href: '/life/' },
   ],
 
-  /** 按信号流向排列：机理 → 解码 → 感知 → 控制。首页滚动叙事依次对应四种形态，请保持四项。数字均出自成果条目 */
+  /** 按信号流向排列：机理 → 解码 → 感知 → 控制 → 开发。首页滚动叙事依次对应五种形态，请保持五项。数字均出自成果与系统条目 */
   researchAreas: [
     {
       id: 'modeling',
@@ -132,6 +152,20 @@ export const siteConfig = {
         { value: '−86.5%', label: '跟踪误差（较 PID）' },
         { value: '0.8 m', label: '避障最小安全距离' },
         { value: '10 名', label: '人在环实验受试者' },
+      ],
+    },
+    {
+      id: 'development',
+      title: '智能软件系统的开发与测试',
+      enTitle: 'Development & Testing of Intelligent Software Systems',
+      description:
+        '把算法做成真正能用的系统：在展厅大屏上答疑的 AI 数字人、脑控机器人的建模软件；也研究怎样测试系统，用生成式人工智能为运载火箭模型自动编写测试用例。',
+      keywords: ['软件系统开发', 'AI 数字人', '知识库问答', '测试用例生成'],
+      unit: { symbol: 'bit', name: '比特', role: '开发' },
+      metrics: [
+        { value: '132 份', label: '地震科普系统的权威资料' },
+        { value: '28,204', label: '可检索的知识块' },
+        { value: '100%', label: '来源可回溯' },
       ],
     },
   ] satisfies ResearchArea[],

@@ -237,6 +237,12 @@ function check(data: Data): string[] {
   return errs;
 }
 
+/** 只提醒、不拦截：同名成员多半是本人已有条目却选了“新建”，直接导出会多出一个重复的人 */
+const remind = (data: Data): string[] =>
+  kind === 'member' && !base.member && data.name && store.member.some((e) => e.data.name === data.name)
+    ? [`“${data.name}”已有成员条目，请从右上角载入后再改，否则会多出一个重复的条目`]
+    : [];
+
 function result() {
   const { data, body } = collect();
   const file = base[kind]?.file ?? (data[ID_FIELD[kind]] || 'new');
@@ -246,6 +252,7 @@ function result() {
     path: `${FOLDER[kind]}/${file}.md`,
     used: [...images[kind]].filter(([path]) => text.includes(path)),
     errors: check(data),
+    hints: remind(data),
   };
 }
 
@@ -254,7 +261,7 @@ function render() {
   $('[data-file]').textContent = r.path;
   $('[data-code]').textContent = r.md;
   $('[data-state]').textContent = base[kind] ? '修改已有条目' : '新建条目';
-  $('[data-errors]').replaceChildren(...r.errors.map((e) => Object.assign(document.createElement('li'), { textContent: e })));
+  $('[data-errors]').replaceChildren(...[...r.hints, ...r.errors].map((e) => Object.assign(document.createElement('li'), { textContent: e })));
   for (const el of $$('[data-only]', form())) el.hidden = (el.dataset.only === 'paper') !== isPaper(value('category'));
 }
 

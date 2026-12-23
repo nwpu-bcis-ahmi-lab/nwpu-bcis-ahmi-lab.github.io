@@ -9,12 +9,14 @@ order: 1
 avatar: "oss:people/li-hongqi.jpg"
 researchInterests:
   - "智能人机交互"
-  - "非侵入式脑机接口"
   - "脑控智能系统"
+  - "非侵入式脑机接口"
+  - "信号的获取与处理"
+  - "深度学习"
   - "系统建模与仿真"
   - "先进控制理论"
-  - "信号处理"
-bioSummary: "西北工业大学软件学院教师，工学博士。研究如何用脑电读懂人的意图，并让机器人、车辆与水下航行器安全、柔顺地响应。"
+  - "软件系统开发"
+bioSummary: "西北工业大学软件学院教师，工学博士。"
 email: "lihongqi@nwpu.edu.cn"
 education:
   - period: "2026.10 至今"
@@ -80,8 +82,57 @@ links:
 
 ### 学术任职
 
-- 青年编委：Brain-X、Electronics and Signal Processing、Brain-Apparatus Communication
-- 副编辑：IEEE RAS/EMBS BioRob 2026
-- 基金评审：UK Research and Innovation、广东省基础与应用基础研究基金、北京市自然科学基金联合基金
-- 为 IEEE Transactions on Cybernetics、Affective Computing、Biomedical Engineering、Neural Networks and Learning Systems 等二十余种期刊，以及 ICRA、IROS、AIM、SMC 等会议审稿
+#### 基金评审专家
+
+- UK Research and Innovation (UKRI) Funding
+- 广东省基础与应用基础研究基金项目评审专家
+- 北京市自然科学基金联合基金项目评审专家
+
+#### 青年编委
+
+- Brain-X
+- Electronics and Signal Processing
+- Brain Apparatus Communication: A Journal of Bacomics
+
+#### Associate Editor
+
+- IEEE RAS/EMBS International Conference on Biomedical Robotics and Biomechatronics (BioRob 2026)
+
+#### 同行评议专家
+
+- IEEE Transactions on Cybernetics
+- IEEE Transactions on Multimedia
+- IEEE Transactions on Affective Computing
+- IEEE Transactions on Mobile Computing
+- IEEE Transactions on Signal Processing
+- IEEE Transactions on Biomedical Engineering
+- IEEE Transactions on Intelligent Vehicles
+- IEEE Transactions on Industrial Informatics
+- IEEE Transactions on Consumer Electronics
+- IEEE Transactions on Human-Machine Systems
+- IEEE Transactions on Instrumentation and Measurement
+- IEEE Transactions on Automation Science and Engineering
+- IEEE Transactions on Cognitive and Developmental Systems
+- IEEE Transactions on Neural Networks and Learning Systems
+- IEEE Transactions on Neural Systems & Rehabilitation Engineering
+- IEEE Transactions on Systems, Man and Cybernetics: Systems
+- IEEE Journal of Biomedical and Health Informatics
+- IEEE Sensors Journal
+- Information Fusion
+- International Journal of Robotics and Control Systems (IJRCS)
+- Brain-Apparatus Communication: A Journal of Bacomics
+- Brain-X
+- Chaos, Solitons and Fractals
+- IEEE/ASME International Conference on Advanced Intelligent Mechatronics (AIM)
+- IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+- IEEE International Conference on Robotics and Automation (ICRA)
+- IEEE International Conference on Systems, Man, and Cybernetics (SMC)
+- IEEE International Conference on Control & Automation (ICCA)
+- Dynamic Systems and Control Conference (DSCC)
+- American Control Conference (ACC)
+- Chinese Control Conference (CCC)
+- Chinese Automation Congress (CAC)
+
+#### 学会
+
 - IEEE、中国自动化学会、中国生理学会会员

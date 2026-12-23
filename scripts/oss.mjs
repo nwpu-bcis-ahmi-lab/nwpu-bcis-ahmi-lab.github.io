@@ -5,7 +5,7 @@
  *   npm run oss -- <本地文件或文件夹> <OSS 目录> --private  上传，仅持有密钥者可读
  *   npm run oss -- --list [前缀]                            查看已有文件
  *   npm run oss -- --sync                                   把 public/media 里的图片搬到 OSS，并改写条目中的引用
- *   npm run oss -- --check                                  以访客身份检查读写策略（不需要密钥，也不会写入文件）
+ *   npm run oss -- --check [网站地址]                       以访客身份检查读写策略（不需要密钥，也不会写入文件）
  *
  * 密钥从环境变量或项目根目录的 .env 读取（.env 不会提交到仓库）：
  *   OSS_ACCESS_KEY_ID=...
@@ -17,7 +17,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const { bucket, region } = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/oss.json'), 'utf8'));
+const { bucket, region, site } = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/oss.json'), 'utf8'));
 const HOST = `${bucket}.oss-${region}.aliyuncs.com`;
 const SIZES = path.join(ROOT, 'src/data/oss-images.json');
 
@@ -119,9 +119,14 @@ async function check() {
   };
   const say = (pass, good, bad) => console.log(pass ? `✓ ${good}` : `✗ ${bad}`);
 
-  const image = Object.keys(sizes)[0];
-  const read = await visit(`/${image.split('/').map(enc).join('/')}?x-oss-process=image/resize,w_64`);
-  say(read.ok, '访客可以看到公开图片', `访客看不到公开图片（${read.status} ${read.code}），网站会缺图：读写权限应为“公共读”，并检查防盗链是否允许空 Referer`);
+  // 从网站上看带有来源（Referer），直接打开地址则没有
+  const home = (rest[0] ?? site).replace(/\/$/, '');
+  const image = `/${Object.keys(sizes)[0].split('/').map(enc).join('/')}?x-oss-process=image/resize,w_64`;
+  const read = await visit(image, { headers: { referer: `${home}/` } });
+  say(read.ok, '访客在网站上能看到图片和视频', `访客在网站上看不到图片和视频（${read.status} ${read.code}）：读写权限应为“公共读”，防盗链白名单里要有 ${home}`);
+
+  const direct = await visit(image);
+  say(!direct.ok, '直接打开文件地址会被拒绝', '直接打开视频地址就能下载：请到 OSS 控制台，数据安全 → 防盗链，按 README 设置，空 Referer 选“不允许”');
 
   // 故意附上错误的校验值：有写入权限时 OSS 报校验错误，没有权限时报拒绝访问，两种情况都不会存下文件
   const write = await visit('/_check/write-test.txt', { method: 'PUT', body: 'test', headers: { 'content-md5': crypto.createHash('md5').update('other').digest('base64'), 'x-oss-forbid-overwrite': 'true' } });

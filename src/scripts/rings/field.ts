@@ -30,6 +30,9 @@ export interface FieldOptions {
   hero?: (gl: WebGL2RenderingContext) => Promise<HeroScene>;
 }
 
+/** 系统形态里念头往返的位置、幅度与周期，与 shaders.ts 一致 */
+const VIA = { x: 0.62, z: 0.42, mid: 0.24, drop: 1.24, loop: 10 };
+
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a: number, b: number, v: number) => {
@@ -277,8 +280,9 @@ export class RingField {
       model(poses[2], p.x * 0.1, -p.y * 0.1, t * 0.09 * sway),
       model(poses[3], this.gaze.x * 0.34, -this.gaze.y * 0.28),
       model(poses[4], 0.05 * Math.sin(t * 0.4) * sway + p.x * 0.08, 0.03 * Math.sin(t * 0.53) * sway - p.y * 0.05),
+      model(poses[5], 0.05 * Math.sin(t * 0.33) * sway + p.x * 0.1, 0.025 * Math.sin(t * 0.47) * sway - p.y * 0.06),
     ];
-    const all = new Float32Array(80);
+    const all = new Float32Array(96);
     mats.forEach((m, i) => all.set(m, i * 16));
 
     const touch = smooth(0.72, 0.98, this.grip);
@@ -346,8 +350,9 @@ export class RingField {
         { at: apply(mats[2], [1.34 * Math.cos(t * 0.55), 1.34 * Math.sin(t * 0.55), 0]), size: 0.1 * poses[2].scale, a: 0.95 },
         { at: apply(mats[3], [0, 0, 0.34]), size: 0.087 * poses[3].scale, a: 1 },
         { at: apply(mats[4], GRASP), size: 0.265 * poses[4].scale, a: 1 },
+        { at: apply(mats[5], [VIA.x, VIA.mid + VIA.drop * Math.cos((t * 2 * Math.PI) / VIA.loop), VIA.z]), size: 0.075 * poses[5].scale, a: 1 },
       ];
-      const i = Math.min(3, Math.floor(st));
+      const i = Math.min(4, Math.floor(st));
       const f = smooth(0.12, 0.88, st - i);
       const A = anchors[i], B = anchors[i + 1];
       const at: V3 = [lerp(A.at[0], B.at[0], f), lerp(A.at[1], B.at[1], f), lerp(A.at[2], B.at[2], f)];
@@ -374,8 +379,9 @@ export class RingField {
         gl.enable(gl.DEPTH_TEST);
       }
       disc(at, size, this.pos, alpha, 1);
-      const solid = st > 3.4;
-      if (!solid) gl.disable(gl.DEPTH_TEST);
+      const solid = st > 3.4 && st < 4.5;
+      // 系统形态里，念头落到某一层之下时会被那一层挡住
+      if (st <= 3.4) gl.disable(gl.DEPTH_TEST);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       if (solid) {
         // 手部阶段物体是实心的，需要挡住背后的手指

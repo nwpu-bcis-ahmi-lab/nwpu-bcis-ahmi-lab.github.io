@@ -5,15 +5,18 @@ import displayUrl from '../assets/fonts/LabSongDisplay.woff2?url';
 import { siteConfig } from '../config/site';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import Contact from '../components/Contact.astro';
 import Dialogs from '../components/Dialogs.astro';
 
 export interface Props {
   title?: string;
   description?: string;
+  /** 不让搜索引擎收录，用于成员填报这类内部页面 */
+  internal?: boolean;
   /** 首页：优先加载首屏大标题的字体 */
   hero?: boolean;
 }
-const { title, description = siteConfig.description, hero } = Astro.props;
+const { title, description = siteConfig.description, hero, internal } = Astro.props;
 const full = title ? `${title} · ${siteConfig.shortName}` : `${siteConfig.shortName} · ${siteConfig.name}`;
 ---
 
@@ -24,6 +27,7 @@ const full = title ? `${title} · ${siteConfig.shortName}` : `${siteConfig.short
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{full}</title>
     <meta name="description" content={description} />
+    {internal && <meta name="robots" content="noindex" />}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
@@ -53,6 +57,7 @@ const full = title ? `${title} · ${siteConfig.shortName}` : `${siteConfig.short
       <slot />
     </main>
     <SiteFooter />
+    <Contact />
     <Dialogs />
   </body>
 </html>

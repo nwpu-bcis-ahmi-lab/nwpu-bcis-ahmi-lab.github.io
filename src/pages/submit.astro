@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FormField from '../components/FormField.astro';
 import Icon from '../components/Icon.astro';
+import Sealed from '../components/Sealed.astro';
 import { siteConfig } from '../config/site';
 import { activities, members, outputs, splitName, systems } from '../lib/content';
 import { FORMS, type Kind } from '../lib/forms';
@@ -9,7 +10,7 @@ import { FORMS, type Kind } from '../lib/forms';
 const KINDS: { k: Kind; label: string }[] = [
   { k: 'member', label: '个人资料' },
   { k: 'output', label: '科研成果' },
-  { k: 'activity', label: '会议活动' },
+  { k: 'activity', label: '会议与团队活动' },
 ];
 const pack = (list: { id: string; data: object; body?: string }[]) =>
   list.map((e) => ({ file: e.id, data: e.data, body: (e.body ?? '').trim() }));
@@ -43,7 +44,16 @@ const todo: { title: string; items: Todo[] }[] = [
 ].filter((t) => t.items.length);
 ---
 
-<BaseLayout title="成员填报" description="课题组成员更新个人资料、登记论文专利与会议活动的表单，生成可直接合入仓库的更新包。">
+<BaseLayout internal title="成员填报" description="课题组成员更新个人资料、登记论文专利、会议与团队活动的表单，生成可直接合入仓库的更新包。">
+  <Sealed>
+  <section slot="gate" class="wrap min-h-[62svh] pt-32 lg:pt-40">
+    <h1 class="font-song text-page">成员填报</h1>
+    <p class="mt-8 max-w-[34rem] text-body text-mute">这个页面只对课题组成员开放。请用 GitHub 账号登录组织的内部页面，再从那里点“打开填报表单”回到这里。验证一次后，这台设备以后可以直接打开。</p>
+    <p data-stale hidden class="mt-4 max-w-[34rem] text-body text-pos">之前的口令已经更换，请重新验证一次。</p>
+    <a class="btn-solid mt-10" href={siteConfig.github.membersUrl}>用 GitHub 账号验证<Icon name="arrow-up-right" class="h-4 w-4" /></a>
+    <p class="mt-10 max-w-[34rem] text-note text-faint">打开后显示 404，说明当前登录的账号还没有加入课题组的 GitHub 组织，<span class="whitespace-nowrap">请联系 <a class="link" href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>。</span></p>
+  </section>
+
   <section class="wrap pt-32 lg:pt-40">
     <h1 class="font-song text-page">成员填报</h1>
     <ol class="mt-8 max-w-[38rem] list-decimal space-y-1.5 pl-5 text-body text-mute marker:font-mono marker:text-faint">
@@ -124,8 +134,5 @@ const todo: { title: string; items: Todo[] }[] = [
   </section>
 
   <script id="store" type="application/json" is:inline set:html={json} />
+  </Sealed>
 </BaseLayout>
-
-<script>
-  import '../scripts/submit';
-</script>

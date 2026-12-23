@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ActivityList from '../components/ActivityList.astro';
+import { activities, isLife } from '../lib/content';
+---
+
+<BaseLayout title="团队生活" description="BCIS-AHMI Lab 的团队出行、聚餐、合影与毕业。">
+  <ActivityList title="团队生活" intro="出行、聚餐、合影与毕业。科研之外，我们也常在一起。" items={activities.filter((a) => isLife(a.data))} />
+</BaseLayout>

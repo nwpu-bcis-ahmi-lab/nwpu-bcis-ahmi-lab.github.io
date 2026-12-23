@@ -331,6 +331,10 @@
     1440,
     900
   ],
+  "systems/ai-earthquake/onsite-video-1.jpg": [
+    960,
+    544
+  ],
   "systems/ai-earthquake/onsite-video-2.jpg": [
     960,
     544
@@ -362,6 +366,10 @@
   "systems/brain-robot/experiment.jpg": [
     822,
     612
+  ],
+  "systems/brain-robot/navigation-lab.jpg": [
+    2400,
+    1800
   ],
   "systems/brain-robot/simulation.jpg": [
     624,

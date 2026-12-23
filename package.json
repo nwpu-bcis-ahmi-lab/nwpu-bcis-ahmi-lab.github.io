@@ -15,7 +15,8 @@
     "astro": "astro",
     "import:bib": "node scripts/import-bibtex.mjs",
     "build:figure": "node scripts/build-figure.mjs",
-    "oss": "node scripts/oss.mjs"
+    "oss": "node scripts/oss.mjs",
+    "submit:key": "node scripts/submit-key.mjs"
   },
   "dependencies": {
     "@astrojs/tailwind": "^6.0.2",

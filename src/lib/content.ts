@@ -43,9 +43,12 @@ export const ACTIVITY = {
   conference: '学术会议',
   'academic-forum': '学术交流',
   project: '项目进展',
-  'group-life': '团队生活',
+  'group-life': '团建活动',
   mentoring: '教书育人',
 } as const;
+/** 团队生活单独成页，其余类别放在会议活动页 */
+export const isLife = (a: Activity) => a.category === 'group-life' || a.category === 'mentoring';
+export const activityHref = (a: Activity) => `/${isLife(a) ? 'life' : 'activities'}/#${a.activityId}`;
 
 export const outputsOf = (id: string) => outputs.filter((o) => o.data.authors.some((a) => a.memberId === id));
 

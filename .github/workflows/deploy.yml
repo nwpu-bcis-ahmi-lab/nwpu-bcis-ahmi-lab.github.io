@@ -23,6 +23,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # 设置后，成员填报页只有组织成员能打开；没有设置时照常公开
+      SUBMIT_KEY: ${{ secrets.SUBMIT_KEY }}
     steps:
       - name: 取出代码
         uses: actions/checkout@v7

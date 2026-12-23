@@ -81,7 +81,7 @@ const search = [
 
     <div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
       <VideoButton title={item.videoTitle || item.title} bvid={item.videoBvid} url={item.videoUrl && assetUrl(item.videoUrl)} desc={item.summary} source={`src/content/outputs/${item.outputId}.md`} label="演示视频" class={item.videoTitle || item.videoBvid || item.videoUrl ? 'go' : 'hidden'} />
-      {item.pdfUrl && <a class="go" href={assetUrl(item.pdfUrl)} target="_blank" rel="noreferrer">全文{item.pdfNote && <span class="text-mute">（{item.pdfNote}）</span>}</a>}
+      {item.pdfUrl && <a class="go" href={assetUrl(item.pdfUrl)} target="_blank" rel="noopener">全文{item.pdfNote && <span class="text-mute">（{item.pdfNote}）</span>}</a>}
       {item.arxiv && <a class="go" href={`https://arxiv.org/abs/${item.arxiv}`} target="_blank" rel="noreferrer">arXiv</a>}
       {item.codeUrl && <a class="go" href={item.codeUrl} target="_blank" rel="noreferrer">代码</a>}
       {item.projectUrl && <a class="go" href={item.projectUrl} target="_blank" rel="noreferrer">项目主页</a>}

@@ -1,5 +1,5 @@
 ---
-/** 首页首屏与四个研究方向：同一组 128 条线随滚动变形；首屏另有人物与设备（src/scripts/hero） */
+/** 首页首屏与五个研究方向：同一组 128 条线随滚动变形；首屏另有人物与设备（src/scripts/hero） */
 import { siteConfig } from '../config/site';
 import { outputs } from '../lib/content';
 import { assetUrl } from '../lib/oss';
@@ -48,9 +48,9 @@ const count = (id: string) => outputs.filter((o) => o.data.researchArea === id).
           <p class="text-lead text-ink wide:leading-[2.25rem]">{siteConfig.name}<span class="ml-4 text-note text-mute max-sm:hidden max-lg:short:hidden">{siteConfig.affiliation}</span></p>
           <div class="mt-2 wide:mt-0 wide:flex wide:items-baseline wide:gap-x-7 max-lg:short:max-w-[24rem]">
             <p class="break-keep text-note text-mute lower:hidden wide:text-[0.8125rem] wide:leading-[2.25rem] min-[1200px]:text-[0.9375rem]">{hero.lead}</p>
-            <a href="/showcase/" class="go hidden text-note wide:inline-flex">系统演示<Icon name="arrow-right" /></a>
+            <a href="/showcase/" class="go hidden text-note wide:inline-flex">应用成果<Icon name="arrow-right" /></a>
             <div class="mt-5 flex flex-wrap items-center gap-2 low:mt-4 lower:mt-2 wide:hidden">
-              <a href="/showcase/" class="btn-solid">系统演示</a>
+              <a href="/showcase/" class="btn-solid">应用成果</a>
               <a href="#join" class="btn-line">加入我们</a>
             </div>
             {(featuredVideo.bilibiliBvid || featuredVideo.url) && (
@@ -63,7 +63,7 @@ const count = (id: string) => outputs.filter((o) => o.data.researchArea === id).
   </div>
 
   {researchAreas.map((a, i) => (
-    <article data-scene id={a.id} class:list={['relative !scroll-mt-0', i === researchAreas.length - 1 ? 'h-[130svh]' : 'h-[165svh]', 'short:h-auto']}>
+    <article data-scene id={a.id} class:list={['relative !scroll-mt-0', i === researchAreas.length - 1 ? 'h-[130svh]' : 'h-[150svh]', 'short:h-auto']}>
       <div class="wrap sticky top-0 flex h-[100svh] flex-col justify-end pb-10 wide:justify-center wide:pb-20 short:static short:h-auto short:py-28">
         <div class="sheet">
           <p class="flex items-baseline gap-4 text-ink">
@@ -88,13 +88,13 @@ const count = (id: string) => outputs.filter((o) => o.data.researchArea === id).
     </article>
   ))}
 
-  <!-- 一个意图的四种计量单位：始终在最上层，文字从刻度线后面升起 -->
+  <!-- 一个意图的五种计量单位：始终在最上层，文字从刻度线后面升起 -->
   <div class="pointer-events-none absolute inset-0 hidden wide:block">
     <div class="sticky top-0 flex h-[100svh] flex-col justify-end">
       <nav data-rail class="bg-ground" aria-label="研究方向">
         <div class="wrap">
           <div class="relative h-px bg-[var(--rule)]"><div data-progress class="absolute inset-0 origin-left scale-x-0 bg-pos"></div></div>
-          <ol class="pointer-events-auto grid grid-cols-4 pb-7 pt-4">
+          <ol class="pointer-events-auto grid grid-cols-5 pb-7 pt-4">
             {researchAreas.map((a) => (
               <li>
                 <a data-unit href={`#${a.id}`} class="group/u inline-flex items-baseline gap-3 py-1 text-note text-faint transition-colors duration-300 hover:text-ink aria-[current]:text-ink">

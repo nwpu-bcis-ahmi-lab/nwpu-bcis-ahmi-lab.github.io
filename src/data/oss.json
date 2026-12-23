@@ -1,5 +1,6 @@
 {
   "bucket": "bcis-ahmi-lab",
   "region": "cn-beijing",
-  "domain": ""
+  "domain": "",
+  "site": "https://nwpu-bcis-ahmi-lab.github.io"
 }

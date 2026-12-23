@@ -16,9 +16,9 @@ const list = await Promise.all(systems.map(async (entry) => ({ id: entry.id, s: 
 const figure = (src: string) => src.startsWith('oss:research/') && src.endsWith('.png');
 ---
 
-<BaseLayout title="系统演示" description="BCIS-AHMI Lab 的脑控移动机器人、脑控水下航行器与脑控车辆：实验视频、控制框架与可交互的原理示意。">
+<BaseLayout title="应用成果" description="BCIS-AHMI Lab 自主研发的脑控移动机器人、脑控水下航行器、脑控车辆与 AI 地震科普系统：实验视频、系统框架与可交互的原理示意。">
   <section class="wrap pt-32 lg:pt-40">
-    <h1 class="font-song text-page">系统演示</h1>
+    <h1 class="font-song text-page">应用成果</h1>
     <p class="mt-7 max-w-[34rem] text-body text-mute">{zh(list.length)}套自研系统，从实验室的地面、水下，到科普展厅的大屏。有视频的是实验录像，有滑杆的是原理示意；示意中的数据是模拟的，实测结果以论文为准。</p>
     <nav class="mt-14 lg:mt-20" aria-label="系统列表">
       {list.map(({ s, name, rest }) => (
@@ -51,7 +51,7 @@ const figure = (src: string) => src.startsWith('oss:research/') && src.endsWith(
 
         <div class="mt-10 lg:mt-14">
           {s.demoType ? <Demo type={s.demoType} /> : s.videoUrl ? (
-            <video class="aspect-video w-full rounded-[3px] bg-film object-cover" src={assetUrl(s.videoUrl)} poster={poster} controls playsinline preload="none" aria-label={`${s.title}演示视频`}></video>
+            <video class="aspect-video w-full rounded-[3px] bg-film object-cover" src={assetUrl(s.videoUrl)} poster={poster} controls controlslist="nodownload" playsinline preload="none" aria-label={`${s.title}演示视频`}></video>
           ) : (
             <div class="photo rounded-[3px]"><Media src={s.cover} alt={s.title} sizes="100vw" class="aspect-[16/9] w-full object-cover" /></div>
           )}

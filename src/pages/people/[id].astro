@@ -8,7 +8,7 @@ import OutputRow from '../../components/OutputRow.astro';
 import Phrase from '../../components/Phrase.astro';
 import { siteConfig } from '../../config/site';
 import { mediaInfo } from '../../lib/media';
-import { activities, ACTIVITY, CATEGORIES, CATEGORY, members, outputsOf, splitName, systems, tally, ymd } from '../../lib/content';
+import { activities, ACTIVITY, activityHref, CATEGORIES, CATEGORY, members, outputsOf, splitName, systems, tally, ymd } from '../../lib/content';
 
 export function getStaticPaths() {
   return members.map((member, i) => ({
@@ -37,7 +37,6 @@ const links = [
 const rich = Boolean(member.body?.trim() || m.education.length || m.honors.length || m.office);
 const FIRST = 10;
 const folded = mine.length > FIRST + 4;
-const edit = `${siteConfig.github.repoUrl}/edit/${siteConfig.github.branch}/src/content/members/${member.id}.md`;
 ---
 
 <BaseLayout title={`${m.name} ${m.enName}`} description={[`${m.name}，${m.title}`, m.bioSummary || m.researchInterests.join('、')].filter(Boolean).join('。')}>
@@ -67,7 +66,7 @@ const edit = `${siteConfig.github.repoUrl}/edit/${siteConfig.github.branch}/src/
     <div class="grid gap-x-10 gap-y-14 pt-12 lg:grid-cols-12 lg:pt-16">
       <div class="lg:order-2 lg:col-span-7 lg:col-start-6">
         <h2 class="sr-only">简介</h2>
-        <div class="prose prose-headings:font-song"><Content /></div>
+        <div class="prose roster prose-headings:font-song"><Content /></div>
       </div>
       <aside class="space-y-12 lg:order-1 lg:col-span-4">
         {m.researchInterests.length > 0 && (
@@ -157,7 +156,7 @@ const edit = `${siteConfig.github.repoUrl}/edit/${siteConfig.github.branch}/src/
         {myActivities.map(({ data: a }) => (
           <li>
             <trace-rule></trace-rule>
-            <a href={`/activities/#${a.activityId}`} class="group/a grid gap-x-10 gap-y-1 py-6 lg:grid-cols-12">
+            <a href={activityHref(a)} class="group/a grid gap-x-10 gap-y-1 py-6 lg:grid-cols-12">
               <span class="text-tag text-faint lg:col-span-3"><time class="font-mono" datetime={a.date}>{ymd(a.date)}</time><span class="ml-3">{ACTIVITY[a.category]}</span></span>
               <span class="font-song text-[1.1875rem] leading-relaxed transition-colors group-hover/a:text-pos lg:col-span-8"><Phrase text={a.title} /></span>
             </a>
@@ -173,9 +172,6 @@ const edit = `${siteConfig.github.repoUrl}/edit/${siteConfig.github.branch}/src/
       <a href={`/people/${prev.memberId}/`} class="group/n"><span class="block text-tag text-faint">上一位</span><span class="font-song text-title transition-colors group-hover/n:text-pos">{prev.name}</span></a>
       <a href={`/people/${next.memberId}/`} class="group/n text-right"><span class="block text-tag text-faint">下一位</span><span class="font-song text-title transition-colors group-hover/n:text-pos">{next.name}</span></a>
     </div>
-    <p class="mt-16 text-note text-faint">
-      这是你的主页？可以<a class="link mx-1" href={`/submit/?member=${m.memberId}`}>用表单更新资料</a>，或<a class="link mx-1" href={edit} target="_blank" rel="noreferrer">在 GitHub 上直接编辑</a>并提交审核。
-    </p>
   </section>
 </BaseLayout>
 

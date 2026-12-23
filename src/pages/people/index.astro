@@ -18,20 +18,24 @@ const current = members.filter((m) => isCurrent(m.data)).length;
 ---
 
 <BaseLayout title="研究团队" description="BCIS-AHMI Lab 的指导教师、研究生、本科生与毕业生，以及成员之间的合作网络。">
-  <section class="wrap grid items-center gap-x-10 gap-y-10 pt-32 lg:min-h-[100svh] lg:grid-cols-12 lg:pb-10 lg:pt-28">
+  <section class="wrap grid items-center gap-x-10 gap-y-12 pt-32 lg:min-h-[100svh] lg:grid-cols-12 lg:pb-8 lg:pt-24">
     <div class="lg:col-span-5">
       <h1 class="font-song text-page">研究团队</h1>
-      <p class="mt-7 max-w-[26rem] text-body text-mute">{current} 位成员，{members.length - current} 位毕业生。圆里的每一根线，是两个人在某项成果上的一次共同署名。</p>
-      <div data-readout class="mt-10 hidden min-h-[8.5rem] lg:block">
-        <p class="text-note text-faint">把指针移到名字上，看每个人与谁合作。</p>
-      </div>
-      <nav class="mt-8 flex flex-wrap gap-x-7 gap-y-1 lg:mt-4" aria-label="按身份跳转">
-        <a class="tab" href="#faculty">指导教师 {faculty.length}</a>
-        {groups.map((g) => <a class="tab" href={`#${g.id}`}>{g.label} {g.list.length}</a>)}
-      </nav>
+      <p class="mt-7 max-w-[32rem] text-body text-mute lg:mt-9">{siteConfig.mission}</p>
     </div>
-    <div class="-mx-2 lg:col-span-7 lg:mx-0 lg:pl-6">
-      <div class="mx-auto max-w-[min(100%,82svh)]"><Connectome /></div>
+    <div class="lg:col-span-7 lg:pl-6">
+      <div class="mx-auto lg:max-w-[min(100%,max(30rem,70svh))]">
+        <div class="-mx-2 lg:mx-0"><Connectome /></div>
+        <div class="mt-8 lg:mt-3">
+          <div data-readout class="lg:min-h-[3.75rem]">
+            <p class="text-note text-mute">{current} 位成员，{members.length - current} 位毕业生。圆里的每一根线，是两个人在某项成果上的一次共同署名。<span class="hidden [@media(hover:hover)]:inline lg:[@media(hover:hover)]:block">把指针移到名字上，看每个人与谁合作。</span></p>
+          </div>
+          <nav class="mt-3 flex flex-wrap gap-x-7 gap-y-1 lg:mt-2" aria-label="按身份跳转">
+            <a class="tab" href="#faculty">指导教师 {faculty.length}</a>
+            {groups.map((g) => <a class="tab" href={`#${g.id}`}>{g.label} {g.list.length}</a>)}
+          </nav>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -52,8 +56,8 @@ const current = members.filter((m) => isCurrent(m.data)).length;
             {m.email && <p class="mt-1 text-note"><a class="text-mute transition-colors hover:text-pos" href={`mailto:${m.email}`}>{m.email}</a></p>}
           </div>
           <div class="lg:col-span-5">
-            <p class="max-w-prose text-body text-mute">{m.bioSummary}</p>
-            <p class="mt-5 text-note text-ink">{m.researchInterests.join('，')}</p>
+            <p class="max-w-prose text-body text-ink">{m.bioSummary}</p>
+            {m.researchInterests.length > 0 && <p class="mt-5 max-w-prose text-body text-mute">研究方向：{m.researchInterests.join('、')}等。</p>}
             <p class="mt-7"><a class="go" href={`/people/${m.memberId}/`}>主页与 {outputsOf(m.memberId).length} 项成果<Icon name="arrow-right" /></a></p>
           </div>
         </article>

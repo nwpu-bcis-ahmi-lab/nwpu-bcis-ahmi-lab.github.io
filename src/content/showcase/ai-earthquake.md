@@ -3,6 +3,7 @@ showcaseId: "ai-earthquake"
 title: "AI 地震科普系统"
 subtitle: "多源权威地震资料与 AI 数字人，在展厅大屏上答疑"
 year: 2026
+researchArea: "development"
 order: 4
 cover: "oss:systems/ai-earthquake/onsite.jpg"
 gallery:
@@ -29,6 +30,8 @@ metrics:
   - label: "来源可回溯"
     value: "100%"
 members:
+  - "zheng-huiyao"
+  - "qiu-jiakun"
   - "li-hongqi"
 ---
 

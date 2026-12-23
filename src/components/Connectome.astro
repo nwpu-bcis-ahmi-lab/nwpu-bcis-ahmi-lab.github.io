@@ -136,16 +136,20 @@ const partners = (i: number) => new Set(threads.filter((t) => t.a === i || t.b =
       else {
         const { name, title, partners, total } = n.dataset;
         out.replaceChildren();
+        // 两行，与静息时的说明等高，指来指去版面不跳
         const a = document.createElement('p');
-        a.className = 'font-song text-head text-ink';
-        a.textContent = name!;
+        a.className = 'flex items-baseline gap-4 leading-8';
+        const who = document.createElement('span');
+        who.className = 'font-song text-[1.375rem] text-ink';
+        who.textContent = name!;
+        const role = document.createElement('span');
+        role.className = 'text-note text-mute';
+        role.textContent = title!;
+        a.append(who, role);
         const b = document.createElement('p');
-        b.className = 'mt-1 text-note text-mute';
-        b.textContent = title!;
-        const c = document.createElement('p');
-        c.className = 'mt-3 text-note text-mute';
-        c.textContent = `与 ${partners} 位成员合作，参与 ${total} 项成果`;
-        out.append(a, b, c);
+        b.className = 'text-note text-mute';
+        b.textContent = `与 ${partners} 位成员合作，参与 ${total} 项成果`;
+        out.append(a, b);
       }
     };
     for (const n of nodes) {

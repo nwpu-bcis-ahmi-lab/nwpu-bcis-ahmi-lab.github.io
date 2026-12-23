@@ -1,0 +1,65 @@
+---
+/**
+ * 只给课题组成员看的内容。
+ * 构建时若有 SUBMIT_KEY（仓库的 Secrets，或本机 .env），默认插槽先加密再写进网页，外人只看到 gate 插槽；
+ * 带着 #key=口令 的链接来的人才能打开。这个链接只放在组织的私有仓库里，谁能看到由 GitHub 判断。
+ * 没有 SUBMIT_KEY 时，内容照常公开显示。
+ */
+import { seal } from '../lib/seal';
+
+const key: string = import.meta.env.SUBMIT_KEY ?? '';
+if (key && key.length < 20) throw new Error('SUBMIT_KEY 太短，容易被猜中，请用 npm run submit:key 重新生成');
+const sealed = key && (await seal(await Astro.slots.render('default'), key));
+---
+
+{
+  sealed ? (
+    <Fragment>
+      <div data-gate>
+        <slot name="gate" />
+      </div>
+      <script type="text/plain" data-sealed is:inline set:html={sealed} />
+      <script is:inline>
+        // 已验证过的设备：解开之前先不显示提示，避免闪一下
+        if (localStorage.getItem('lab-submit-key') || location.hash.includes('key=')) document.querySelector('[data-gate]').style.visibility = 'hidden';
+      </script>
+    </Fragment>
+  ) : (
+    <slot />
+  )
+}
+
+<script>
+  import { unseal } from '../lib/seal';
+
+  const STORE = 'lab-submit-key';
+  const gate = document.querySelector<HTMLElement>('[data-gate]');
+
+  async function open() {
+    if (gate) {
+      const sealed = document.querySelector('[data-sealed]')!.textContent!;
+      const link = new URLSearchParams(location.hash.slice(1)).get('key');
+      // 口令不留在地址栏里，免得转发页面地址时一起带出去
+      if (link) history.replaceState(null, '', location.pathname + location.search);
+      const keys = [link, localStorage.getItem(STORE)].filter((k): k is string => Boolean(k));
+      let html: string | null = null;
+      for (const key of keys) {
+        html = await unseal(sealed, key);
+        if (!html) continue;
+        localStorage.setItem(STORE, key);
+        break;
+      }
+      if (!html) {
+        localStorage.removeItem(STORE);
+        gate.querySelector<HTMLElement>('[data-stale]')!.hidden = !keys.length;
+        gate.style.visibility = '';
+        return;
+      }
+      gate.outerHTML = html;
+    }
+    await import('../scripts/submit');
+  }
+  open();
+  // 停在本页时又点了带口令的链接：地址只变了 # 后面，需要重新载入
+  addEventListener('hashchange', () => location.hash.includes('key=') && location.reload());
+</script>

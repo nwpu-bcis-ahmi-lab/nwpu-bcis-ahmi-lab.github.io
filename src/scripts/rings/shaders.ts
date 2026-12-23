@@ -1,10 +1,11 @@
 /**
- * 128 条环线的五种形态，全部在顶点着色器里完成：
+ * 128 条环线的六种形态，全部在顶点着色器里完成：
  *   0 首屏   panorama 一个念头分两路：脑电穿过三道解码面，肌电自臂环引出；两股并流后再分向设备
  *   1 信号   signal  线被拉平、散开成多通道脑电波形
  *   2 流形   torus   波形重新卷成神经流形（环面）
  *   3 瞳孔   eye     环线成为同心虹膜与眼睑
  *   4 手     hand    环线套在前臂、手掌与五指上，完成抓取
+ *   5 系统   deck    环线拆开、拉直，拼成四层软件：信号界面、代码、控制面、比特；念头逐层穿过，再带着反馈回来
  *
  * 颜色只编码“电位”：v < 0 取 --c-neg，v > 0 取 --c-pos，静息时回到 --c-ink。
  */
@@ -19,7 +20,7 @@ precision highp sampler2D;
 #define TAU 6.28318530718
 
 uniform mat4 uVP;
-uniform mat4 uM[5];
+uniform mat4 uM[6];
 uniform sampler2D uHand;    // 每条环 4 个 texel：中心 / 轴 1 / 轴 2 / (指数, 部位, 触觉, 透明度)
 uniform float uStage;
 uniform float uTime;
@@ -323,12 +324,92 @@ S eyeToHand(float i, float s, float g){
   return o;
 }
 
+// ---------- 5：系统 ----------
+#define ROWS 32.0
+const vec2 PLATE = vec2(1.34, 0.92);   // 每层的半宽、半深
+const vec2 VIA = vec2(0.62, 0.42);     // 念头穿过各层的位置，与 field.ts 的 VIA 一致
+const vec2 DROP = vec2(0.24, 1.24);    // 念头往返的中点与幅度：自最上层之上落到最下层；一个来回的秒数。与 field.ts 一致
+const float LOOP = 10.0;
+float deckY(float k){ return (1.5 - k) * 0.7; }
+/** 圆角矩形的周线，按弧长均匀取点 */
+vec2 frame(float t, vec2 h, float r){
+  vec2 e = h - r; float c = r * PI * 0.5, L = 2.0 * (e.x + e.y + c), d = fract(t) * 2.0 * L, sgn = 1.0;
+  if (d > L) { d -= L; sgn = -1.0; }
+  vec2 p;
+  if (d < 2.0 * e.x) p = vec2(d - e.x, h.y);
+  else if (d < 2.0 * e.x + c) { float a = (d - 2.0 * e.x) / r; p = e + r * vec2(sin(a), cos(a)); }
+  else if (d < 2.0 * e.x + c + 2.0 * e.y) p = vec2(h.x, e.y - (d - 2.0 * e.x - c));
+  else { float a = (d - 2.0 * e.x - c - 2.0 * e.y) / r; p = vec2(e.x, -e.y) + r * vec2(cos(a), -sin(a)); }
+  return p * sgn;
+}
+S deckLocal(float i, float s){
+  float k = floor(i / ROWS), m = mod(i, ROWS), y = deckY(k), t = uTime;
+  S o; o.v = 0.0;
+  if (m < 0.5) { vec2 q = frame(s + 0.5, PLATE, 0.1); o.p = vec3(q.x, y, q.y); o.a = 0.9; }
+  else if (m > ROWS - 1.5) {
+    // 装配图里常见的四根对位线，自最上层的四角垂到最下层
+    vec2 q = (PLATE - 0.03) * vec2(k < 0.5 || k > 2.5 ? -1.0 : 1.0, k < 1.5 ? 1.0 : -1.0);
+    o.p = vec3(q.x, mix(deckY(0.0), deckY(3.0), s + 0.5), q.y);
+    o.a = 0.42 * step(0.5, fract((s + 0.5) * 30.0));
+    return o;
+  } else {
+    float n = m - 1.0, z = mix(-1.0, 1.0, n / (ROWS - 3.0)) * (PLATE.y - 0.09), x = s * 2.0 * (PLATE.x - 0.11);
+    float u = s + 0.5;
+    o.p = vec3(x, y, z); o.a = 0.66;
+    if (k < 0.5) {            // 信号界面：一屏脑电
+      float e = eeg(n + 60.0, s * 2.6 + t * 0.3);
+      o.p.y += e * 0.075 * smoothstep(0.0, 0.08, u) * smoothstep(1.0, 0.92, u);
+      o.v = smoothstep(0.42, 1.0, abs(e)) * sign(e) * 0.85;
+    } else if (k < 1.5) {     // 代码：缩进、词与空格，一行行写下去
+      float line = n + floor(t * 0.9), step0 = floor(h1(floor(line / 3.0) * 7.3) * 3.0) * 0.07 + 0.05 * step(0.5, mod(line, 3.0));
+      float len = mix(0.34, 0.96, h1(line * 3.7)), col = u / 0.021, w = 0.0;
+      float cell = floor(col / 5.0), gap = step(0.62 + 0.34 * h1(cell * 1.9 + line * 5.1), fract(col / 5.0));
+      o.a = 0.95 * step(step0, u) * step(u, len) * (1.0 - gap) * step(0.08, h1(line * 9.1));
+      float hot = exp(-pow((PLATE.y - 0.09 - z) / 0.12, 2.0));
+      o.v = hot * 0.9;
+    } else if (k < 2.5) {     // 控制面：两个此消彼长的势
+      vec2 c1 = vec2(0.62 * sin(t * 0.31), 0.34 * cos(t * 0.43)), c2 = vec2(-0.7 * cos(t * 0.27 + 0.6), -0.3 * sin(t * 0.37));
+      float a1 = exp(-dot(vec2(x, z) - c1, vec2(x, z) - c1) / 0.1), a2 = exp(-dot(vec2(x, z) - c2, vec2(x, z) - c2) / 0.13);
+      o.p.y += a1 * 0.3 - a2 * 0.16;
+      o.v = a1 * 1.1 - a2 * 1.1;
+    } else {                  // 比特：0 与 1 不停翻动
+      float col = u * 34.0, cell = floor(col), f = fract(col), on = step(0.46, h1(cell * 1.37 + n * 11.3 + floor(t * 0.7 + h1(cell * 3.1 + n * 7.7) * 9.0) * 5.3));
+      o.a = step(0.16, f) * step(f, mix(0.4, 0.84, on)) * mix(0.42, 1.0, on);
+    }
+    // 过孔：念头从这里穿过
+    o.a *= smoothstep(0.1, 0.125, length(vec2(x, z) - VIA));
+  }
+  // 念头每穿过一层，就在这一层荡开一圈：下行是指令（蓝），上行是反馈（红）
+  float w = TAU / LOOP, ph = acos(clamp((y + 0.05 - DROP.x) / DROP.y, -1.0, 1.0)), at = mod(t * w, TAU), d = length(o.p.xz - VIA);
+  float down = mod(at - ph, TAU) / w, up = mod(at - (TAU - ph) - 0.25, TAU) / w;
+  float r1 = exp(-pow((d - down * 1.15) / 0.13, 2.0)) * exp(-down * 0.75), r2 = exp(-pow((d - up * 1.15) / 0.13, 2.0)) * exp(-up * 0.75);
+  o.v = clamp(o.v * (1.0 - max(r1, r2)) - r1 * 1.3 + r2 * 1.3, -1.0, 1.0);
+  o.a = min(1.0, o.a * (1.0 + 0.6 * max(r1, r2)));
+  return o;
+}
+// 自下而上一层层拼好
+float deckLag(float i, float g){ return lag(g, 0.7 * (1.0 - floor(i / ROWS) / 3.0) + 0.3 * mod(i, ROWS) / ROWS, 0.8); }
+S handToDeck(float i, float s, float g){
+  S a = handLocal(i, s);
+  a.p = (uM[4] * vec4(a.p, 1.0)).xyz;
+  S b = deckLocal(i, s);
+  b.p = (uM[5] * vec4(b.p, 1.0)).xyz;
+  float t = deckLag(i, g);
+  S o;
+  o.p = mix(a.p, b.p, t);
+  o.p.z += sin(t * PI) * 0.5;
+  o.v = mix(a.v, b.v, t);
+  o.a = mix(a.a, b.a, smoothstep(0.3, 1.0, t));
+  return o;
+}
+
 S shape(float i, float s){
   float g = uStage;
   if (g < 1.0) return panoramaToSignal(i, s, g);
   if (g <= 2.0) return signalToTorus(i, s, g - 1.0);
   if (g <= 3.0) return torusToEye(i, s, g - 2.0);
-  return eyeToHand(i, s, g - 3.0);
+  if (g <= 4.0) return eyeToHand(i, s, g - 3.0);
+  return handToDeck(i, s, g - 4.0);
 }
 `;
 
@@ -410,7 +491,14 @@ void main(){
   float i = float(gl_InstanceID) + float(gl_VertexID & 1);
   float j = float(gl_VertexID >> 1);
   float s = j / uSeg - 0.5;
-  if (uStage > 3.35) {
+  bool deck = false;
+  if (uStage > 4.0) {
+    // 从手到系统：线一动身就撤掉它撑起的面，到位后再铺上，途中不留碎片；每层只在相邻两行之间铺面
+    float n = float(gl_InstanceID), m = mod(n, ROWS), t0 = deckLag(n, uStage - 4.0), t1 = deckLag(n + 1.0, uStage - 4.0);
+    deck = min(t0, t1) > 0.97;
+    if ((!deck && max(t0, t1) > 0.02) || (deck && (m < 0.5 || m > ROWS - 2.5))) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+  }
+  if (uStage > 3.35 && !deck) {
     float p0 = texelFetch(uHand, ivec2(3, gl_InstanceID), 0).y;
     float p1 = texelFetch(uHand, ivec2(3, gl_InstanceID + 1), 0).y;
     if (abs(p0 - p1) > 0.5) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
@@ -424,7 +512,7 @@ out vec4 o;
 void main(){ o = vec4(0.0); }
 `;
 
-/** 贯穿全程的“念头”：一枚发光的点，最后被手握住 */
+/** 贯穿全程的“念头”：一枚发光的点，被手握住，最后在系统各层之间往返 */
 export const DOT_VS = /* glsl */ `#version 300 es
 precision highp float;
 uniform mat4 uVP;

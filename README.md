@@ -6,13 +6,14 @@ Astro + Tailwind CSS，构建产物是纯静态文件，不需要服务器和数
 
 | 地址 | 内容 |
 | --- | --- |
-| `/` | 首屏与四个研究方向的滚动叙事、系统、近期成果、成员、活动、招生 |
+| `/` | 首屏与五个研究方向的滚动叙事、系统、近期成果、成员、活动、招生 |
 | `/people/` | 团队名录与合作网络（圆内每根线是一次共同署名，由成果数据算出） |
 | `/people/<ID>/` | 每位成员的主页，自动汇总其论文、专利、软著、系统与活动 |
 | `/publications/` | 成果时间轴与检索，筛选条件写在地址里，可以直接分享链接 |
 | `/showcase/` | 自研系统：三套脑控系统与 AI 地震科普系统的实验录像、现场视频、论文图与可交互的原理示意（示意数据为模拟，页面上有标注） |
-| `/activities/` | 学术会议、学术交流、项目进展、团队生活与教书育人的照片与视频 |
-| `/submit/` | 成员填报：个人资料、成果、活动，并列出还缺哪些资料 |
+| `/activities/` | 会议活动：学术会议、学术交流与项目进展 |
+| `/life/` | 团队生活：团建活动与教书育人（毕业、答辩）。活动条目按 `category` 自动归到这两页之一 |
+| `/submit/` | 成员填报：个人资料、成果、活动，并列出还缺哪些资料；入口只在页脚 |
 
 ## 本地运行
 
@@ -30,13 +31,32 @@ npm run check      # 类型检查
 
 ### 成员更新资料（不需要会 Git）
 
-1. 打开网站的“成员填报”，填写，或从右上角载入已有条目修改。
+1. 打开网站页脚的“成员填报”。**已有条目请先从右上角载入再改**，直接新填会多出一个重复的条目。
 2. 点“下载更新包”，把 zip 发给网站负责人。照片会在浏览器里自动裁剪压缩，一起打包。
 3. 负责人把 zip 解压到项目根目录（包内目录与仓库一致），提交推送即可上线。
 
 会用 GitHub 的成员可以点“在 GitHub 提交”：新条目会预填好内容；修改已有条目时内容会先复制到剪贴板，在打开的编辑页粘贴后提交 Pull Request。
 
 > 使用前请把 `src/config/site.ts` 里的 `github.repoUrl` 改成课题组真实的仓库地址。
+
+### 成员填报只对组织成员开放
+
+静态网站自己不能登录，所以身份由 GitHub 判断：填报页在构建时用口令加密，解锁链接只放在组织的私有仓库 `members` 里，不是组织成员的人打开它只会看到 404。
+
+开启一次：
+
+1. 在组织里新建仓库 `members`，选 **Private**，勾选 Add a README file。
+2. 组织 Settings → Member privileges → Base permissions 选 **Read**。成员默认只能读组织的公开仓库，不改这一项就看不到 `members`；改了以后，组织里其他私有仓库也会对成员可见。
+3. 在项目目录运行 `npm run submit:key`，按打印出来的说明，把口令填进网站仓库的 Secrets（名称 `SUBMIT_KEY`），把那段文字粘贴进 `members` 的 README。
+4. 推送一次，或在 Actions 页面重新运行部署。
+
+日常：
+
+- **加人**：组织 → People → Invite member，填对方的 GitHub 用户名或邮箱；对方要在 7 天内从邮件接受邀请。
+- **有人离开，或链接外传**：移出组织后重新运行 `npm run submit:key`，换掉两处内容，旧链接和已验证过的设备随即失效。
+- **恢复公开**：删掉 `SUBMIT_KEY` 再部署一次即可。
+
+这道校验防的是外人填报，不是保密：仓库是公开的，表单代码和站上资料在 GitHub 上本来就能看到。真正能改动网站的，只有对仓库有写权限的人。
 
 ### 批量导入论文
 
@@ -109,8 +129,25 @@ Bucket 名称、地域和自有域名在 `src/data/oss.json`。绑定自有域�
    }
    ```
 
-3. **防盗链。** 数据安全 → 防盗链，开启后在白名单里每行写一个来源：`https://网站域名`、`http://网站域名`、`http://localhost:4321`（协议要写全，http 与 https 各写一条）。空 Referer 选“允许”，否则视频和直接打开的 PDF 会被拒绝。
-4. 改完后运行 `npm run oss -- --check`，四项都是 ✓ 就可以了。网站不需要跨域（CORS）设置。
+3. **防盗链。** 让图片、视频和 PDF 只能在网站里打开，直接打开视频地址会被拒绝。数据安全 → 防盗链，启用后这样填（协议要写全）：
+
+   - 白名单 Referer，每行一个：
+
+     ```text
+     https://nwpu-bcis-ahmi-lab.github.io
+     http://nwpu-bcis-ahmi-lab.github.io
+     http://localhost:*
+     *.console.aliyun.com
+     ```
+
+   - 黑名单 Referer：留空
+   - 空 Referer：**不允许**
+   - 截断 QueryString：允许
+
+   保存后用手机（包括微信里）打开网站看一遍图片和视频。万一有设备看不到，把空 Referer 改回“允许”即可恢复，代价是直接打开视频地址又能下载。
+4. 改完后运行 `npm run oss -- --check`，五项都是 ✓ 就可以了。网站不需要跨域（CORS）设置。
+
+视频只供在线观看：播放器菜单和右键菜单里都没有下载，直接打开地址由防盗链拒绝。但能播放的内容就能被录屏，浏览器插件和抓取工具也可能拿到，不能外传的视频不要放到网站上。
 
 ### 尚未公开的条目
 
@@ -122,7 +159,9 @@ Bucket 名称、地域和自有域名在 `src/data/oss.json`。绑定自有域�
 
 ### 修改文案与研究方向
 
-课题组名称、单位、联系方式、首屏文字、研究方向、本科生名单、招生信息都在 `src/config/site.ts`。首页的滚动叙事依次对应四种形态，研究方向请保持四项。
+课题组名称、单位、联系方式、首屏文字、研究方向、本科生名单、招生信息都在 `src/config/site.ts`。首页的滚动叙事依次对应五种形态，研究方向请保持五项。研究团队页的课题组介绍在同一文件的 `mission`。
+
+各页右侧（手机上是右下角）常驻的“联系我们”由 `src/components/Contact.astro` 实现，两条来意的文字与预填的邮件标题在 `contact`，邮箱在 `contactEmail`，填写 `phone` 后会一并显示电话。
 
 首屏标题写成两半：手机上各占一行，再宽的屏幕上连成一句，字号自动算到与画面同宽，换成别的句子也不用调。画面里的标注（“脑机接口”“肌电”“预处理、特征提取、分类”，以及每台设备行动时的一句说明）在同一文件的 `hero.marks`。
 
@@ -136,7 +175,7 @@ src/content.config.ts    数据字段定义，构建时校验
 src/pages/               页面
 src/components/          组件
 src/scripts/hero/        首屏画面：人物、三道解码面、四台设备与时间线（原生 WebGL2，无第三方依赖）
-src/scripts/rings/       128 条线的五种形态，贯穿首屏与四个研究方向
+src/scripts/rings/       128 条线的六种形态，贯穿首屏与五个研究方向
 src/scripts/demos/       脑控车辆的交互示意
 src/lib/                 数据关联、OSS 地址、按词换行、脑地形图、BibTeX、YAML、ZIP
 src/styles/global.css    主题色与基础样式
@@ -162,7 +201,7 @@ public/media/            可选：不放 OSS 的图片
 2. **推送代码**：在项目根目录执行 `git init`、`git add .`、`git commit`，再按 GitHub 新仓库页面上的提示 `git remote add origin …` 并 `git push -u origin main`。
 3. **打开 Pages**：仓库 Settings → Pages → Build and deployment → Source 选 **GitHub Actions**。之后在 Actions 页面可以看到每次部署的进度。
 4. **改链接**：把 `src/config/site.ts` 里的 `github.repoUrl` 改成这个仓库的地址，成员填报页的“在 GitHub 提交”才会跳到正确的位置。
-5. **OSS 防盗链**：若开启了 Referer 白名单，加上 `https://<账号或组织名>.github.io`。
+5. **OSS 防盗链**：白名单里要有 `https://<账号或组织名>.github.io`，见上文“读写策略”。
 
 ### 以后换成自己的域名
 
@@ -170,6 +209,6 @@ public/media/            可选：不放 OSS 的图片
 2. 在域名解析处添加 CNAME 记录：主机记录填 `lab`，记录值填 `<账号或组织名>.github.io`。
 3. 等证书签发后勾选 Enforce HTTPS（最长约 24 小时）。
 4. 仓库 Settings → Secrets and variables → Actions → Variables 新建 `SITE_URL`，值为 `https://lab.example.com`，然后在 Actions 页面重新运行一次部署。
-5. OSS 防盗链白名单加上新域名。网站链接都是根路径，换域名不用改代码。
+5. OSS 防盗链白名单加上新域名，再把 `src/data/oss.json` 的 `site` 改成新地址（只供检查命令使用）。网站链接都是根路径，页面不用改。
 
 国内访问更快的方案是腾讯云 EdgeOne Makers（原 EdgeOne Pages）或阿里云 ESA Pages，但走中国内地节点时，域名需要完成 ICP 备案。

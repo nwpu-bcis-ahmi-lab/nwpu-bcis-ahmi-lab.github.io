@@ -1,0 +1,94 @@
+---
+/**
+ * 常驻各页的联系入口。电脑上是贴在右侧页边的竖排标签，像书页边的索引签，不占正文的位置；
+ * 屏幕窄、没有页边时，改成右下角的小按钮。点开后按来意分成两条，直接写信或复制邮箱。
+ */
+import { siteConfig } from '../config/site';
+import Icon from './Icon.astro';
+
+const { contact, contactEmail, phone, affiliations } = siteConfig;
+---
+
+<aside class="contact" data-contact aria-label="联系我们">
+  <button type="button" class="tag-btn font-song" data-contact-toggle aria-expanded="false" aria-controls="contact-card">
+    <span class="dot" aria-hidden="true"></span>联系我们
+  </button>
+  <div id="contact-card" class="card">
+    <div class="flex items-center justify-between gap-6 pb-4">
+      <p class="font-song text-[1.375rem] leading-tight text-ink">联系我们</p>
+      <button type="button" class="-mr-2 p-2 text-mute transition-colors hover:text-ink" data-contact-close aria-label="关闭"><Icon name="x" class="h-4 w-4" /></button>
+    </div>
+    {contact.map((c) => (
+      <a class="group/c rule-t block py-4" href={`mailto:${contactEmail}?subject=${encodeURIComponent(c.subject)}`} data-copy={contactEmail} data-copied="邮箱已复制，也可以粘贴到网页邮箱里写信">
+        <span class="flex items-center justify-between gap-4 text-ink transition-colors group-hover/c:text-pos">
+          <span class="font-song text-[1.1875rem] leading-snug">{c.title}</span>
+          <Icon name="arrow-right" class="h-4 w-4 transition-transform duration-300 ease-out group-hover/c:translate-x-1" />
+        </span>
+        <span class="mt-1.5 block text-tag !leading-[1.7] text-mute">{c.detail}</span>
+      </a>
+    ))}
+    <div class="rule-t flex items-center justify-between gap-4 pt-4 text-note">
+      <a class="text-ink transition-colors hover:text-pos" href={`mailto:${contactEmail}`}>{contactEmail}</a>
+      <button type="button" class="inline-flex shrink-0 items-center gap-1.5 text-mute transition-colors hover:text-pos" data-copy={contactEmail} data-copied="已复制邮箱"><Icon name="copy" class="h-4 w-4" />复制</button>
+    </div>
+    {phone && <p class="mt-1 text-note"><a class="text-ink transition-colors hover:text-pos" href={`tel:${phone.replace(/[^+\d]/g, '')}`}>{phone}</a></p>}
+    <p class="mt-1 text-tag text-faint">{affiliations[0]}</p>
+  </div>
+</aside>
+
+<style>
+  .contact { position: fixed; z-index: 30; right: 0; top: 50%; transform: translateY(-50%); view-transition-name: contact; }
+  .tag-btn {
+    display: flex; align-items: center; justify-content: center; gap: 0.7rem;
+    width: 2.625rem; padding: 1.125rem 0 1rem;
+    writing-mode: vertical-rl; letter-spacing: 0.22em; font-size: 1rem; line-height: 1;
+    color: rgb(var(--c-ink)); background: rgb(var(--c-raise));
+    border-radius: 3px 0 0 3px; box-shadow: inset 0 0 0 1px var(--rule);
+    transition: color 0.2s, box-shadow 0.2s, width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .tag-btn:hover, .contact[data-open] .tag-btn { color: rgb(var(--c-pos)); box-shadow: inset 0 0 0 1px rgb(var(--c-pos)); }
+  .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: rgb(var(--c-pos)); animation: pulse 4.8s ease-out infinite; }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgb(var(--c-pos) / 0.55); }
+    32%, 100% { box-shadow: 0 0 0 0.6rem rgb(var(--c-pos) / 0); }
+  }
+  .card {
+    position: absolute; right: calc(100% + 0.75rem); top: 50%; width: 21.5rem; padding: 1.375rem 1.5rem 1.375rem;
+    background: rgb(var(--c-raise)); border-radius: 3px;
+    box-shadow: inset 0 0 0 1px var(--rule), 0 1.5rem 4rem rgb(0 0 0 / 0.22);
+    visibility: hidden; opacity: 0; transform: translate(0.75rem, -50%);
+    transition: opacity 0.2s, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s 0.2s;
+  }
+  .contact[data-open] .card { visibility: visible; opacity: 1; transform: translate(0, -50%); transition-delay: 0s; }
+
+  /* 没有页边可用的屏幕：右下角的小按钮，卡片从它上方展开 */
+  @media (max-width: 1023.98px) {
+    .contact { top: auto; right: clamp(1.25rem, 4.4vw, 4.5rem); bottom: calc(1rem + env(safe-area-inset-bottom)); transform: none; transition: opacity 0.3s, visibility 0s; }
+    .tag-btn { writing-mode: horizontal-tb; width: auto; height: 2.75rem; padding: 0 1.125rem 0 1rem; gap: 0.6rem; letter-spacing: 0.06em; border-radius: 999px; }
+    .card { top: auto; right: 0; bottom: calc(100% + 0.75rem); width: min(21.5rem, calc(100vw - 2.5rem)); max-height: calc(100svh - 7rem); overflow-y: auto; transform: translateY(0.75rem); }
+    .contact[data-open] .card { transform: none; }
+    /* 首屏自带按钮，等它滚出画面再出现 */
+    .contact[data-rest] { opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s 0.2s; }
+  }
+  @media print { .contact { display: none; } }
+</style>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-contact]')!;
+  const toggle = box.querySelector<HTMLButtonElement>('[data-contact-toggle]')!;
+  const set = (on: boolean) => {
+    box.toggleAttribute('data-open', on);
+    toggle.setAttribute('aria-expanded', String(on));
+  };
+  toggle.addEventListener('click', () => set(!box.hasAttribute('data-open')));
+  box.querySelector('[data-contact-close]')!.addEventListener('click', () => { set(false); toggle.focus(); });
+  document.addEventListener('pointerdown', (e) => { if (!box.contains(e.target as Node)) set(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !box.hasAttribute('data-open')) return;
+    set(false);
+    toggle.focus();
+  });
+
+  const hero = document.querySelector('[data-hero]');
+  if (hero) new IntersectionObserver(([e]) => box.toggleAttribute('data-rest', e.isIntersecting)).observe(hero);
+</script>

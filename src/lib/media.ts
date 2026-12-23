@@ -45,7 +45,10 @@ async function remoteSize(src: string): Promise<[number, number]> {
   const size = (known as Record<string, number[]>)[src.slice(4)];
   if (size) return [size[0], size[1]];
   try {
-    const r = await fetch(`${assetUrl(src)}?x-oss-process=image/info`, { signal: AbortSignal.timeout(8000) });
+    const r = await fetch(`${assetUrl(src)}?x-oss-process=image/info`, {
+      headers: { referer: `${process.env.SITE_URL || 'http://localhost:4321'}/` }, // 防盗链只放行网站来源
+      signal: AbortSignal.timeout(8000),
+    });
     if (!r.ok) throw new Error(String(r.status));
     const i = (await r.json()) as Record<string, { value: string }>;
     return [Number(i.ImageWidth.value), Number(i.ImageHeight.value)];

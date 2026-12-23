@@ -9,14 +9,14 @@ const year = new Date().getFullYear();
   <div class="wrap">
     <trace-rule></trace-rule>
     <div class="grid gap-x-10 gap-y-12 py-14 lg:grid-cols-12 lg:py-20">
-      <div class="lg:col-span-6">
+      <div class="lg:col-span-5">
         <Mark class="h-11 w-11" />
         <p class="font-song mt-6 max-w-[24rem] text-head">{siteConfig.name}</p>
         <p class="mt-3 max-w-[26rem] text-note text-faint">{siteConfig.enName}</p>
       </div>
-      <nav class="lg:col-span-2" aria-label="页脚导航">
-        <ul class="space-y-2.5 text-note">
-          {[...siteConfig.navItems, { label: '成员填报', href: '/submit/' }, { label: '加入我们', href: '/#join' }].map((n) => (
+      <nav class="lg:col-span-3" aria-label="页脚导航">
+        <ul class="grid grid-flow-col grid-cols-2 grid-rows-4 gap-x-6 gap-y-2.5 text-note">
+          {[...siteConfig.navItems, { label: '加入我们', href: '/#join' }, { label: '成员填报', href: '/submit/' }].map((n) => (
             <li><a class="text-mute transition-colors hover:text-pos" href={n.href}>{n.label}</a></li>
           ))}
         </ul>

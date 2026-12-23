@@ -119,7 +119,7 @@ export const FORMS: Record<Kind, Group[]> = {
       title: '基本信息',
       fields: [
         { k: 'title', label: '标题', type: 'text', required: true, span: 12 },
-        { k: 'category', label: '类别', type: 'select', required: true, span: 4, options: [['conference', '学术会议'], ['academic-forum', '学术交流'], ['project', '项目进展'], ['group-life', '团队生活'], ['mentoring', '教书育人']] },
+        { k: 'category', label: '类别', type: 'select', required: true, span: 4, options: [['conference', '学术会议'], ['academic-forum', '学术交流'], ['project', '项目进展'], ['group-life', '团建活动'], ['mentoring', '教书育人']] },
         { k: 'date', label: '日期', type: 'text', required: true, span: 4, placeholder: '2026-04-12', hint: '只知道年月可写 2026-04' },
         { k: 'activityId', label: '文件 ID', type: 'text', required: true, span: 4, placeholder: '2026-icra' },
         { k: 'location', label: '地点', type: 'text', span: 6 },

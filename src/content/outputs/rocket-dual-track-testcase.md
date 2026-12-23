@@ -5,7 +5,7 @@ category: "paper"
 subType: "期刊论文"
 year: 2026
 date: "2026-10"
-researchArea: "modeling"
+researchArea: "development"
 authors:
   - name: "宁伟航"
   - name: "李亚青"
