@@ -15,7 +15,7 @@ const featured = outputs.filter((o) => o.data.featured).slice(0, 5);
 const current = members.filter((m) => isCurrent(m.data));
 const alumni = members.length - current.length;
 const { recruitment, contactEmail } = siteConfig;
-// “加入我们”的大图取自某次活动，上面的三条就不再重复它
+// “加入我们”的合影取自某次活动，上面的三条就不再重复它
 const recent = activities.filter((a) => a.data.cover !== recruitment.photo).slice(0, 3);
 ---
 
@@ -85,34 +85,34 @@ const recent = activities.filter((a) => a.data.cover !== recruitment.photo).slic
     </ul>
   </section>
 
-  <section id="join" class="!scroll-mt-0 pt-32 lg:pt-48" aria-labelledby="h-join">
-    <div class="photo relative">
-      <Media src={recruitment.photo} alt={recruitment.photoAlt} sizes="100vw" class="aspect-[4/3] w-full object-cover object-[50%_62%] sm:aspect-[16/9] lg:aspect-[21/10]" />
-    </div>
-    <div class="wrap grid gap-x-10 gap-y-12 pt-14 lg:grid-cols-12 lg:pt-20">
-      <div class="lg:col-span-5">
-        <h2 id="h-join" class="font-song text-page">加入我们</h2>
-        <p class="mt-7 max-w-[28rem] text-body text-mute">{recruitment.intro}</p>
-        <div class="mt-9 flex flex-wrap items-center gap-x-5 gap-y-4">
+  <section id="join" class="!scroll-mt-[-2rem] pt-32 lg:!scroll-mt-[clamp(-6rem,50svh-28rem,0rem)] lg:pt-48" aria-labelledby="h-join">
+    {/* 宽屏：标题齐照片顶边，邮箱齐照片底边；两类招生对象在下面，沿用同一条栏线。横置的手机：标题与照片并排 */}
+    <div class="wrap grid gap-x-10 gap-y-9 lg:grid-cols-12 lg:gap-y-0 max-lg:short:grid-cols-12 max-lg:short:gap-x-6">
+      <h2 id="h-join" class="font-song text-page lg:col-span-5 lg:-mt-[0.15em] max-lg:short:col-span-5 max-lg:short:-mt-[0.15em]">加入我们</h2>
+      {/* 图比画框高出一截，底部始终裁掉路人；文字更高时，照片随之加高 */}
+      <div class="photo relative rounded-[3px] before:block before:pt-[62%] sm:before:pt-[50%] lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 max-lg:short:col-span-7">
+        <Media src={recruitment.photo} alt={recruitment.photoAlt} sizes="(min-width: 1024px) 52vw, 92vw" class="absolute inset-x-0 top-0 h-[114%] w-full max-w-none object-cover object-bottom" />
+      </div>
+      <div class="lg:col-span-5 lg:self-end lg:pt-10 max-lg:short:col-span-12">
+        <p class="max-w-[28rem] text-body text-mute">{recruitment.intro}</p>
+        <div class="mt-9 flex flex-wrap items-center gap-x-5 gap-y-4" data-own-contact>
           <a class="btn-solid" href={`mailto:${contactEmail}`}>{contactEmail}</a>
           <button type="button" class="go" data-copy={contactEmail} data-copied="已复制邮箱"><Icon name="copy" />复制邮箱</button>
         </div>
       </div>
-      <div class="lg:col-span-6 lg:col-start-7">
-        {recruitment.positions.map((p) => (
-          <Fragment>
-            <trace-rule></trace-rule>
-            <div class="py-8">
-              <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
-                <h3 class="font-song text-head">{p.role}</h3>
-                {p.note && <p class="text-note text-mute">{p.note}</p>}
-              </div>
-              <p class="mt-3 max-w-prose text-note text-mute">{p.detail}</p>
+      {recruitment.positions.map((p, i) => (
+        <Fragment>
+          <trace-rule class:list={['max-lg:short:col-span-12', i ? 'lg:hidden' : 'mt-5 lg:col-span-12 lg:mt-[clamp(2.5rem,8svh,4.5rem)]']}></trace-rule>
+          <div class:list={['lg:pt-[clamp(1.5rem,4svh,2.25rem)] max-lg:short:col-span-12', i ? 'lg:col-span-7 lg:col-start-6' : 'lg:col-span-5']}>
+            <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
+              <h3 class="font-song text-head">{p.role}</h3>
+              {p.note && <p class="text-note text-mute">{p.note}</p>}
             </div>
-          </Fragment>
-        ))}
-        <trace-rule></trace-rule>
-      </div>
+            {/* 按句断行 */}
+            <p class="mt-3 max-w-prose text-note text-mute">{p.detail.split(/(?<=。)/).map((t) => <span class="inline-block">{t}</span>)}</p>
+          </div>
+        </Fragment>
+      ))}
     </div>
   </section>
 </BaseLayout>
