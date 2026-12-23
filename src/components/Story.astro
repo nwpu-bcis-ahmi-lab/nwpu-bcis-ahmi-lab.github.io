@@ -64,15 +64,12 @@ const count = (id: string) => outputs.filter((o) => o.data.researchArea === id).
 
   {researchAreas.map((a, i) => (
     <article data-scene id={a.id} class:list={['relative !scroll-mt-0', i === researchAreas.length - 1 ? 'h-[130svh]' : 'h-[150svh]', 'short:h-auto']}>
-      <div class="wrap sticky top-0 flex h-[100svh] flex-col justify-end pb-10 wide:justify-center wide:pb-20 short:static short:h-auto short:py-28">
+      <div class="wrap sticky top-0 flex h-[100svh] flex-col justify-end pb-10 wide:justify-center wide:pb-[4svh] short:static short:h-auto short:py-28">
         <div class="sheet">
-          <p class="flex items-baseline gap-4 text-ink">
-            <span class="-ml-[0.055em] text-[4rem] leading-[0.9] tracking-[-0.04em] wide:text-unit">{a.unit.symbol}</span>
-            <span class="text-note text-mute">{a.unit.name}</span>
-          </p>
-          <h2 class="font-song mt-5 max-w-[34rem] text-title text-ink wide:mt-8"><Phrase text={a.title} /></h2>
-          <p class="mt-4 max-w-[31rem] text-note text-mute wide:mt-5 wide:text-body">{a.description}</p>
-          <dl class="mt-6 grid max-w-[34rem] grid-cols-[auto_auto_auto] justify-between gap-x-3 wide:mt-9 wide:flex wide:justify-start wide:gap-x-12">
+          <!-- 宽度按字数限定，五个方向的标题都断成两行，各幕文字的起点一致 -->
+          <h2 class="font-display max-w-[8.6em] text-scene text-ink"><Phrase text={a.title} /></h2>
+          <p class="mt-4 max-w-[31rem] text-note text-mute wide:mt-7 wide:max-w-[min(31rem,44vw)] wide:text-body max-lg:short:max-w-[24rem]">{a.description}</p>
+          <dl class="mt-6 grid max-w-[34rem] grid-cols-[auto_auto_auto] justify-between gap-x-3 max-lg:short:max-w-[24rem] wide:mt-9 wide:flex wide:justify-start wide:gap-x-12">
             {a.metrics.map((m) => (
               <div class="flex flex-col-reverse justify-end">
                 <dt class="mt-1.5 text-[0.75rem] leading-normal text-mute [text-wrap:balance] sm:text-tag"><Phrase text={m.label} /></dt>
@@ -87,27 +84,6 @@ const count = (id: string) => outputs.filter((o) => o.data.researchArea === id).
       </div>
     </article>
   ))}
-
-  <!-- 一个意图的五种计量单位：始终在最上层，文字从刻度线后面升起 -->
-  <div class="pointer-events-none absolute inset-0 hidden wide:block">
-    <div class="sticky top-0 flex h-[100svh] flex-col justify-end">
-      <nav data-rail class="bg-ground" aria-label="研究方向">
-        <div class="wrap">
-          <div class="relative h-px bg-[var(--rule)]"><div data-progress class="absolute inset-0 origin-left scale-x-0 bg-pos"></div></div>
-          <ol class="pointer-events-auto grid grid-cols-5 pb-7 pt-4">
-            {researchAreas.map((a) => (
-              <li>
-                <a data-unit href={`#${a.id}`} class="group/u inline-flex items-baseline gap-3 py-1 text-note text-faint transition-colors duration-300 hover:text-ink aria-[current]:text-ink">
-                  <span class="min-w-[2.2rem] text-[1.375rem] leading-none transition-colors duration-300 group-aria-[current]/u:text-pos">{a.unit.symbol}</span>
-                  <span>{a.unit.role}</span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </nav>
-    </div>
-  </div>
 </section>
 
 <style>
@@ -127,13 +103,13 @@ const count = (id: string) => outputs.filter((o) => o.data.researchArea === id).
       .stop { margin-right: -0.46em; }
     }
   }
-  /* 画面立在底部刻度线上，高度约为行宽的 0.43。窗口高出来的部分七成留在标题上方、三成留在标题与画面之间，
+  /* 画面贴着窗口底边，高度约为行宽的 0.43。窗口高出来的部分七成留在标题上方、三成留在标题与画面之间，
      大屏上文字也不会离画面太远 */
   @media (min-width: 1024px) and (min-aspect-ratio: 11/10) {
     .stage {
       --measure: calc(min(100vw, 98rem) - 2 * clamp(1.25rem, 4.4vw, 4.5rem));
       --top: clamp(4.25rem, 9.6svh, 7.5rem);
-      padding-top: calc(var(--top) + 0.7 * max(0px, 100svh - 0.5342 * var(--measure) - 9rem - var(--top)));
+      padding-top: calc(var(--top) + 0.7 * max(0px, 100svh - 0.5342 * var(--measure) - 4.125rem - var(--top)));
     }
   }
 

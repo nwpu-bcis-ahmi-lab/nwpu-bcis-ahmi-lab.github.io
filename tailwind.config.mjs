@@ -55,7 +55,7 @@ export default {
       // 仅供不支持容器单位的旧浏览器；正常情况下首屏标题按行宽算字号，见 Story.astro
       'hero-wide': ['clamp(3.25rem, min(5.35vw, 11svh), 5.6rem)', { lineHeight: '1.14' }],
       read: ['clamp(1.5rem, 1.2rem + 1.2vw, 2.375rem)', { lineHeight: '1.1' }],
-      unit: ['clamp(5rem, 3rem + 8vw, 11rem)', { lineHeight: '0.9' }],
+      scene: ['clamp(2.25rem, 1.35rem + 3.3vw, 4.875rem)', { lineHeight: '1.2' }],
     },
     extend: {
       maxWidth: { prose: '38rem' },

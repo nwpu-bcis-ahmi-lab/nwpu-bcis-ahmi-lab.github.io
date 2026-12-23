@@ -231,7 +231,7 @@ export class HeroScene {
       const lanes: Lane[] = [
         { to: [R(322, 552), Y(454, 264)], dir: [0.9998, 0.02], lead: num(110, 80), gap: num(8.6, 6.4), wave: num(5, 3.5) },
         { to: [R(330, 290), Y(249, 169)], dir: HEADING, lead: num(120, 120), gap: num(4.8, 3.6), wave: 0 },
-        { to: [R(392, 462), Y(54, 44)], dir: HEADING, lead: num(84, 70), gap: num(4.6, 3.5), wave: 0 },
+        { to: [R(392, 462), Y(68, 54)], dir: HEADING, lead: num(84, 70), gap: num(4.6, 3.5), wave: 0 },
       ];
       // 并流处取在分类口与设备之间的固定比例上，窗口再宽或再窄都不会越过设备
       const out = panes.x + panes.step * HEADING[0] + panes.half[0] * ASIDE[0],
@@ -239,7 +239,7 @@ export class HeroScene {
       const at: Plan['merge']['at'] = [
         [join(0, 0.57, 0.66), Y(430, 258), -0.16],
         [join(1, 0.58, 0.4), Y(276, 182), 0.06],
-        [join(2, 0.655, 0.59), Y(80, 60), 0.26],
+        [join(2, 0.655, 0.59), Y(94, 70), 0.26],
       ];
       this.plan = {
         unit,
@@ -251,8 +251,8 @@ export class HeroScene {
         spots: {
           diver: { x: R(198, 452), y: Y(456, 266), k: num(34, 25), roll: 0.13 },
           car: { x: R(160, 140), y: Y(232, 152), k: num(27.5, 21.5) },
-          chair: { x: R(366, 424), y: Y(51, 40), k: num(15.6, 10.8) },
-          robot: { x: R(100, 112), y: Y(25, 18), k: num(22, 16.5) },
+          chair: { x: R(366, 424), y: Y(65, 50), k: num(15.6, 10.8) },
+          robot: { x: R(100, 112), y: Y(39, 28), k: num(22, 16.5) },
         },
         lanes: [...lanes, lanes[2]],
       };
@@ -495,7 +495,7 @@ export class HeroScene {
       k = p.amp,
       s = this.s,
       px = 1 / p.unit;
-    // 多画 1px，藏在刻度线下面，避免人物底边露缝
+    // 多画 1px，藏在地面线下面，避免人物底边露缝
     const floor = (f.height - f.floor - 1) * o.dpr;
     // 向下一幕过渡时实体向后退开，铺展开来的线从它们面前经过
     const back = -2.6 * smooth(0, 0.4, o.leave),

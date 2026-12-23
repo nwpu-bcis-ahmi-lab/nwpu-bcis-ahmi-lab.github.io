@@ -9,8 +9,8 @@ export interface ResearchArea {
   enTitle: string;
   description: string;
   keywords: string[];
-  /** 首页滚动叙事：意图在这一环节用什么单位计量 */
-  unit: { symbol: string; name: string; role: string };
+  /** 方向的两字简称，用在成果时间轴和应用成果页 */
+  role: string;
   /** 该方向最能说明问题的三个数字，均应能在成果条目中找到出处 */
   metrics: { value: string; label: string }[];
 }
@@ -105,7 +105,7 @@ export const siteConfig = {
       description:
         '从脑电如何产生、人如何用脑电操作设备两端建模：用神经元群模型仿真稳态视觉诱发电位，用排队网络描述操作者的决策，让系统先在模型上设计、测试和评估。',
       keywords: ['神经元群模型', '操作者行为建模', '系统性能评估', '模型测试'],
-      unit: { symbol: 'µV', name: '微伏', role: '机理' },
+      role: '机理',
       metrics: [
         { value: '10–12 Hz', label: '仿真复现的诱发电位' },
         { value: '0.843', label: '12 Hz 仿真最大误差' },
@@ -119,7 +119,7 @@ export const siteConfig = {
       description:
         '脑电不平稳，也因人而异。研究卷积与 Transformer 融合的解码模型以及脑电基础模型，覆盖运动想象、稳态视觉诱发电位、情绪识别与癫痫预测等任务。',
       keywords: ['时频空特征融合', 'Transformer', '脑电基础模型', '轻量化网络'],
-      unit: { symbol: 'ms', name: '毫秒', role: '解码' },
+      role: '解码',
       metrics: [
         { value: '96.65%', label: 'SEED 情绪识别' },
         { value: '82.79%', label: 'BCI IV-2a 运动想象' },
@@ -133,7 +133,7 @@ export const siteConfig = {
       description:
         '把脑电、肌电与数据手套等信号放在一起，判断人的状态与意图：驾驶员的紧急制动、手势动作、不同的认知活动，以及神经系统疾病的早期识别。',
       keywords: ['脑肌电融合', '驾驶员状态检测', '手势识别', '认知状态解码'],
-      unit: { symbol: 's', name: '秒', role: '感知' },
+      role: '感知',
       metrics: [
         { value: '约 95%', label: '紧急制动意图识别' },
         { value: '99.72%', label: '自建手势数据集' },
@@ -147,7 +147,7 @@ export const siteConfig = {
       description:
         '让机器分担人的负担：用模型预测控制与滑模控制，把脑电指令、安全约束和设备动力学放进同一个框架，应用于移动机器人、车辆与水下航行器。',
       keywords: ['共享控制', '模型预测控制', '滑模控制', '自主水下航行器'],
-      unit: { symbol: 'N', name: '牛顿', role: '控制' },
+      role: '控制',
       metrics: [
         { value: '−86.5%', label: '跟踪误差（较 PID）' },
         { value: '0.8 m', label: '避障最小安全距离' },
@@ -161,7 +161,7 @@ export const siteConfig = {
       description:
         '把算法做成真正能用的系统：在展厅大屏上答疑的 AI 数字人、脑控机器人的建模软件；也研究怎样测试系统，用生成式人工智能为运载火箭模型自动编写测试用例。',
       keywords: ['软件系统开发', 'AI 数字人', '知识库问答', '测试用例生成'],
-      unit: { symbol: 'bit', name: '比特', role: '开发' },
+      role: '开发',
       metrics: [
         { value: '132 份', label: '地震科普系统的权威资料' },
         { value: '28,204', label: '可检索的知识块' },

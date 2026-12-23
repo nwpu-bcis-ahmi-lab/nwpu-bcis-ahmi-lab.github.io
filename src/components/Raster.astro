@@ -37,7 +37,7 @@ const ticks = Array.from({ length: y1 - y0 }, (_, i) => ({ y: y0 + i, left: (x(`
 <div class="raster" role="group" aria-label="成果时间轴，按研究方向分行">
   {rows.map(({ area, d, spikes }) => (
     <div class="grid grid-cols-[2.75rem_1fr] items-center gap-x-2 sm:grid-cols-[5.5rem_1fr]">
-      <button type="button" data-area-row={area.id} class="py-2 text-left text-body text-mute transition-colors hover:text-pos aria-pressed:text-pos sm:text-[1.0625rem]" aria-pressed="false" title={`只看${area.title}`}>{area.unit.role}</button>
+      <button type="button" data-area-row={area.id} class="py-2 text-left text-body text-mute transition-colors hover:text-pos aria-pressed:text-pos sm:text-[1.0625rem]" aria-pressed="false" title={`只看${area.title}`}>{area.role}</button>
       <div class="relative">
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" class="block h-[4.25rem] w-full overflow-visible lg:h-[5.75rem]" aria-hidden="true">
           <path d={d} class="base" />

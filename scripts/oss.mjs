@@ -112,20 +112,26 @@ async function pool(jobs, n = 4) {
 // ---------- 策略自检 ----------
 /** 不带签名地访问，看到的就是任何访客能看到的 */
 async function check() {
-  const visit = async (uri, init) => {
-    const res = await fetch(`https://${HOST}${uri}`, init);
-    const code = res.ok ? '' : (await res.text()).match(/<Code>(.*?)</)?.[1];
-    return { ok: res.ok, status: res.status, code };
+  const home = (rest[0] ?? site).replace(/\/$/, '');
+  /** 默认带上网站来源（Referer）：来源可以伪造，不带的话会先被防盗链拦下，看不出读写权限本身是否安全 */
+  const visit = async (uri, { headers, direct, ...init } = {}, attempt = 1) => {
+    try {
+      const res = await fetch(`https://${HOST}${uri}`, { ...init, headers: { ...(!direct && { referer: `${home}/` }), ...headers } });
+      const code = res.ok ? '' : (await res.text()).match(/<Code>(.*?)</)?.[1];
+      return { ok: res.ok, status: res.status, code };
+    } catch (e) {
+      if (attempt < 4) return new Promise((r) => setTimeout(r, 600 * attempt)).then(() => visit(uri, { headers, direct, ...init }, attempt + 1));
+      console.log(`✗ 连不上 OSS（${e.cause?.code ?? e.message}），请检查网络后重试`);
+      process.exit(1);
+    }
   };
   const say = (pass, good, bad) => console.log(pass ? `✓ ${good}` : `✗ ${bad}`);
 
-  // 从网站上看带有来源（Referer），直接打开地址则没有
-  const home = (rest[0] ?? site).replace(/\/$/, '');
   const image = `/${Object.keys(sizes)[0].split('/').map(enc).join('/')}?x-oss-process=image/resize,w_64`;
-  const read = await visit(image, { headers: { referer: `${home}/` } });
+  const read = await visit(image);
   say(read.ok, '访客在网站上能看到图片和视频', `访客在网站上看不到图片和视频（${read.status} ${read.code}）：读写权限应为“公共读”，防盗链白名单里要有 ${home}`);
 
-  const direct = await visit(image);
+  const direct = await visit(image, { direct: true });
   say(!direct.ok, '直接打开文件地址会被拒绝', '直接打开视频地址就能下载：请到 OSS 控制台，数据安全 → 防盗链，按 README 设置，空 Referer 选“不允许”');
 
   // 故意附上错误的校验值：有写入权限时 OSS 报校验错误，没有权限时报拒绝访问，两种情况都不会存下文件

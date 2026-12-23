@@ -6,10 +6,7 @@ import { RingField, type Pose } from './rings/field';
 const root = document.querySelector<HTMLElement>('[data-story]')!;
 const canvas = root.querySelector('canvas')!;
 const scenes = [...root.querySelectorAll<HTMLElement>('[data-scene]')];
-const units = [...root.querySelectorAll<HTMLAnchorElement>('[data-unit]')];
-const line = root.querySelector<HTMLElement>('[data-progress]');
 const intro = root.querySelector<HTMLElement>('[data-hero]')!;
-const rail = root.querySelector<HTMLElement>('[data-rail]')!;
 const marks = root.querySelector<HTMLElement>('[data-marks]')!;
 const poster = root.querySelector<HTMLElement>('.poster')!;
 const acts = JSON.parse(root.dataset.acts ?? '{}') as Record<string, { bci?: string; emg?: string }>;
@@ -34,13 +31,13 @@ function measure() {
     return clamp((box.firstElementChild as HTMLElement).offsetTop / box.clientHeight, 0.2, 0.8);
   });
 }
-/** 首屏画面可用的区域：左右与正文对齐，上至标题、下至刻度线；上图下文时位于标题之上 */
+/** 首屏画面可用的区域：左右与正文对齐，上至标题、下至窗口底边；上图下文时位于标题之上 */
 function picture(): Frame {
   const width = canvas.clientWidth, height = canvas.clientHeight;
   const box = scenes[0].firstElementChild as HTMLElement;
   const r = box.getBoundingClientRect(), pad = getComputedStyle(box);
   const left = r.left + parseFloat(pad.paddingLeft), right = r.right - parseFloat(pad.paddingRight);
-  if (columns.matches) return { width, height, left, right, top: intro.offsetTop + intro.offsetHeight + 20, floor: height - rail.offsetHeight, wide: true };
+  if (columns.matches) return { width, height, left, right, top: intro.offsetTop + intro.offsetHeight + 20, floor: height, wide: true };
   if (isWide(width / height)) return { width, height, left: width * 0.5, right, top: 74, floor: height, wide: false };
   return { width, height, left, right, top: 70, floor: intro.offsetTop, wide: false };
 }
@@ -64,7 +61,7 @@ function layout(aspect: number): Pose[] {
     const right = clamp(1.62 - aspect, 0, 0.5) * 0.3;
     return [
       REST,
-      { x: 0, y: -0.1, scale: 1, yaw: 0, pitch: 0 },
+      { x: 0, y: -0.2, scale: 1.04, yaw: 0, pitch: 0 },
       { x: w * (0.47 + right), y: 0.05, scale: k, yaw: 0.35, pitch: -0.95 },
       { x: w * (0.5 + right), y: 0.05, scale: 0.98 * k, yaw: 0, pitch: 0 },
       { x: w * (0.47 + right), y: 0.22, scale: 1.62 * k, yaw: 0.5, pitch: 0.2, roll: 0.5, mirror: true },
@@ -87,7 +84,7 @@ function layout(aspect: number): Pose[] {
   ];
 }
 
-/** 为文字让出空间；首屏只在地面线处收住，随滚动过渡到后面几幕的留白 */
+/** 为文字让出空间；首屏只在画面底边收住，随滚动过渡到后面几幕的留白 */
 function fade(stage: number, aspect: number) {
   const f = veil(stage, aspect);
   if (stage >= 1 || !scene) return f;
@@ -99,7 +96,7 @@ function veil(stage: number, aspect: number) {
   if (!columns.matches && isWide(aspect)) return { side: [0, 0.5, 0.1] as [number, number, number], cut: [-3, -2] as [number, number] };
   if (columns.matches) {
     const waves = smooth(0.35, 0.8, stage) * (1 - smooth(1.5, 1.9, stage));
-    return { side: [-0.25, 0.42, 1 - waves * 0.9] as [number, number, number], cut: [-0.82, -0.6] as [number, number] };
+    return { side: [-0.25, 0.42, 1 - waves * 0.9] as [number, number, number], cut: [-3, -2] as [number, number] };
   }
   const i = Math.min(scenes.length - 2, Math.floor(stage));
   const edge = 1 - 2 * lerp(tops[i], tops[i + 1], stage - i);
@@ -163,9 +160,6 @@ function update() {
   marks.style.opacity = s > 0.02 ? String(1 - smooth(0.02, 0.22, s)) : '';
   // 静态替代图只属于首屏，往下滚动时淡出，不压在后面的文字下
   poster.style.opacity = s > 0.02 ? String(0.8 * (1 - smooth(0.2, 0.6, s))) : '';
-  const active = Math.round(s);
-  units.forEach((u, i) => (active === i + 1 ? u.setAttribute('aria-current', 'step') : u.removeAttribute('aria-current')));
-  line?.style.setProperty('transform', `scaleX(${clamp(s / (scenes.length - 1))})`);
 }
 
 async function boot() {
