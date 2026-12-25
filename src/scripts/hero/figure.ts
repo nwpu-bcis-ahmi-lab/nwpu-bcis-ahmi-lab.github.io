@@ -260,6 +260,8 @@ export interface FigureFrame {
   inks: Inks;
   res: [number, number];
   dpr: number;
+  /** 线宽的单位：设备像素比 × 大窗口的放大倍数 */
+  pen: number;
   time: number;
   /** 脑机接口一路、肌肉一路各自的皮层活动 */
   think: number;
@@ -471,7 +473,7 @@ export class Figure {
     gl.bindVertexArray(this.vao);
     gl.cullFace(gl.FRONT);
     rig(this.hull);
-    gl.uniform1f(this.hull.u('uPush'), 1.15 * f.dpr);
+    gl.uniform1f(this.hull.u('uPush'), 1.15 * f.pen);
     gl.uniform3fv(this.hull.u('uCol'), mixc(f.inks.ground, f.inks.ink, (f.inks.light ? 0.92 : 0.86) * f.show));
     gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_SHORT, 0);
     // 颅内先垫一层底色，再画大脑
@@ -497,7 +499,7 @@ export class Figure {
     gl.uniform3fv(b.u('uGround'), f.inks.ground);
     gl.uniform3fv(b.u('uNeg'), f.inks.neg);
     gl.uniform3fv(b.u('uPos'), f.inks.pos);
-    gl.uniform1f(b.u('uHalf'), 0.56 * f.dpr);
+    gl.uniform1f(b.u('uHalf'), 0.56 * f.pen);
     gl.uniform1f(b.u('uTime'), f.time);
     gl.uniform1f(b.u('uThink'), f.think);
     gl.uniform1f(b.u('uMotor'), f.motor);
@@ -532,7 +534,7 @@ export class Figure {
 }
 
 /** 设置 INKING 片段的公共参数 */
-export function ink(gl: WebGL2RenderingContext, p: Program, f: Pick<FigureFrame, 'inks' | 'dpr' | 'show' | 'floor'>) {
+export function ink(gl: WebGL2RenderingContext, p: Program, f: Pick<FigureFrame, 'inks' | 'pen' | 'show' | 'floor'>) {
   gl.uniform3fv(p.u('uInk'), f.inks.ink);
   gl.uniform3fv(p.u('uGround'), f.inks.ground);
   gl.uniform3fv(p.u('uRaise'), f.inks.raise);
@@ -540,6 +542,6 @@ export function ink(gl: WebGL2RenderingContext, p: Program, f: Pick<FigureFrame,
   gl.uniform3fv(p.u('uPos'), f.inks.pos);
   gl.uniform1f(p.u('uShow'), f.show);
   gl.uniform1f(p.u('uLight'), f.inks.light ? 1 : 0);
-  gl.uniform1f(p.u('uHalf'), 0.56 * f.dpr);
+  gl.uniform1f(p.u('uHalf'), 0.56 * f.pen);
   gl.uniform1f(p.u('uFloor'), f.floor);
 }

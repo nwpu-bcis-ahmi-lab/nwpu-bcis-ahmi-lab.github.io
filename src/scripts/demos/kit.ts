@@ -1,4 +1,6 @@
 /** 交互示意共用的画布工具：尺寸、主题色、可见性与减少动态效果 */
+import { zoom } from '../zoom';
+
 export type RGB = [number, number, number];
 export interface Palette { ink: RGB; neg: RGB; pos: RGB; ground: RGB }
 
@@ -35,8 +37,9 @@ export function run(canvas: HTMLCanvasElement, draw: Draw) {
       canvas.width = Math.round(w * d);
       canvas.height = Math.round(h * d);
     }
-    g.setTransform(d, 0, 0, d, 0, 0);
-    return [w, h] as const;
+    const z = zoom();
+    g.setTransform(d * z, 0, 0, d * z, 0, 0);
+    return [w / z, h / z] as const;
   };
   const frame = (dt: number) => {
     const [w, h] = size();

@@ -1,5 +1,6 @@
 import { Program, type V3 } from '../hero/gl';
 import type { HeroScene } from '../hero/scene';
+import { zoom } from '../zoom';
 import { DOT_FS, DOT_VS, LINE_FS, LINE_VS, MASK_FS, MASK_VS } from './shaders';
 import { GRASP, RINGS, writeHand } from './hand';
 
@@ -100,6 +101,8 @@ export class RingField {
   private time = 12;
   private seg = 320;
   private dpr = 1;
+  /** 线宽的单位：大窗口里版面等比放大，线也跟着加粗，疏密与笔记本上一致 */
+  private pen = 1;
   private w = 1;
   private h = 1;
   private slow = 0;
@@ -180,6 +183,7 @@ export class RingField {
     const cap = this.seg < 300 ? 1.75 : 2;
     const ratio = window.devicePixelRatio || 1;
     this.dpr = Math.min(cap, this.hero ? Math.max(1.5, ratio) : ratio) * (this.slow > 1 ? 0.75 : 1);
+    this.pen = this.dpr * zoom();
     this.w = Math.max(2, Math.round(r.width * this.dpr));
     this.h = Math.max(2, Math.round(r.height * this.dpr));
     if (this.canvas.width !== this.w || this.canvas.height !== this.h) {
@@ -299,7 +303,7 @@ export class RingField {
     gl.colorMask(true, true, true, true);
     gl.depthMask(true);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
-    if (hero) hero.draw({ vp, res: [this.w, this.h], dpr: this.dpr, inks: { ink: this.ink, ground: this.ground, raise: this.raise, neg: this.neg, pos: this.pos, light: this.light }, show: 1, intro: this.intro, leave: smooth(0, 1, st) });
+    if (hero) hero.draw({ vp, res: [this.w, this.h], dpr: this.dpr, pen: this.pen, inks: { ink: this.ink, ground: this.ground, raise: this.raise, neg: this.neg, pos: this.pos, light: this.light }, show: 1, intro: this.intro, leave: smooth(0, 1, st) });
     gl.bindVertexArray(this.vao);
 
     const span = Math.max(9.6, halfH * 2 * aspect * 1.32) / poses[1].scale;
@@ -402,7 +406,7 @@ export class RingField {
     gl.uniform3fv(this.line.u('uPos'), this.pos);
     gl.uniform3fv(this.line.u('uSide'), fade.side);
     gl.uniform2fv(this.line.u('uCut'), fade.cut);
-    gl.uniform1f(this.line.u('uHalf'), (aspect < 0.9 ? 0.5 : 0.56) * this.dpr);
+    gl.uniform1f(this.line.u('uHalf'), (aspect < 0.9 ? 0.5 : 0.56) * this.pen);
     // 透视残影：被遮住的环线保留极淡的一层
     gl.disable(gl.DEPTH_TEST);
     if (hero) {

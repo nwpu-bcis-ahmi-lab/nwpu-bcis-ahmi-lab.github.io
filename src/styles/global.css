@@ -69,6 +69,9 @@
   }
 
   html {
+    /* 大窗口等比放大。首屏完整铺开需要 98rem 宽、约 56rem 高；窗口两边都更大时，根字号随较紧的一边增长，
+       文字、图片与间距一起放大，版面比例与笔记本上一致，标题上方不会空出一截。普通窗口与手机仍是默认字号 */
+    font-size: clamp(100%, min(100vw / 98, 100vh / 56.1), 250%);
     -webkit-text-size-adjust: 100%;
     scrollbar-color: rgb(var(--c-faint) / 0.5) transparent;
     background: rgb(var(--c-ground));

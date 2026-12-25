@@ -56,7 +56,7 @@ void main(){
 export interface PaneFrame {
   vp: Float32Array;
   inks: Inks;
-  dpr: number;
+  pen: number;
   time: number;
   show: number;
   /** 各面中心、半宽半高（设计像素）、一设计像素的世界长度 */
@@ -95,7 +95,7 @@ export class Panes {
       ['uNeg', f.inks.neg],
     ] as const)
       gl.uniform3fv(p.u(n), c);
-    gl.uniform1f(p.u('uHalf'), 0.56 * f.dpr);
+    gl.uniform1f(p.u('uHalf'), 0.56 * f.pen);
     gl.uniform1f(p.u('uShow'), f.show);
     gl.uniform1f(p.u('uTime'), f.time);
     gl.uniform1f(p.u('uFeat'), f.feat);

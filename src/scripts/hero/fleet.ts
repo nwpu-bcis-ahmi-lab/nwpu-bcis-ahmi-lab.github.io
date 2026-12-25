@@ -89,7 +89,7 @@ export interface DeviceFrame {
 export interface FleetFrame {
   vp: Float32Array;
   res: [number, number];
-  dpr: number;
+  pen: number;
   inks: Inks;
   show: number;
   floor: number;
@@ -177,7 +177,7 @@ export class Fleet {
       const m = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
       gl.cullFace(gl.FRONT);
       base(this.hull, d);
-      gl.uniform1f(this.hull.u('uPush'), 1.0 * f.dpr);
+      gl.uniform1f(this.hull.u('uPush'), 1.0 * f.pen);
       gl.uniform3fv(this.hull.u('uCol'), m(f.inks.ground, f.inks.ink, (f.inks.light ? 0.9 : 0.82) * f.show));
       gl.drawElements(gl.TRIANGLES, r.ni, gl.UNSIGNED_INT, r.i0 * 4);
       gl.cullFace(gl.BACK);
@@ -205,7 +205,7 @@ export class Fleet {
       gl.uniform3fv(this.line.u('uInk'), f.inks.ink);
       gl.uniform3fv(this.line.u('uHue'), d.hue);
       gl.uniform3fv(this.line.u('uLampHue'), d.lampHue);
-      gl.uniform1f(this.line.u('uHalf'), 0.5 * f.dpr);
+      gl.uniform1f(this.line.u('uHalf'), 0.5 * f.pen);
       gl.uniform1f(this.line.u('uShow'), f.show);
       gl.uniform1f(this.line.u('uLamp'), d.lamp);
       gl.uniform1f(this.line.u('uAlpha'), 0.78);

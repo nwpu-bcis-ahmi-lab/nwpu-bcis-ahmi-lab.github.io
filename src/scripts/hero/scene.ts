@@ -221,8 +221,8 @@ export class HeroScene {
       const w = f.right - f.left,
         h = f.floor - f.top,
         flat = smooth(2.3, 3.7, w / h);
-      const a = clamp(Math.min(w / 1314, h / 566), 0.45, 1.5),
-        b = clamp(h / 330, 0.6, 2.2);
+      const a = clamp(Math.min(w / 1314, h / 566), 0.45, 4),
+        b = clamp(h / 330, 0.6, 4);
       const num = (u: number, v: number) => lerp(u * a, v * b, flat);
       const L = (u: number, v: number) => f.left + num(u, v),
         R = (u: number, v: number) => f.right - num(u, v),
@@ -311,7 +311,7 @@ export class HeroScene {
       bci: f.wide ? [cx(0) - hx * ASIDE[0], cy(0) - low - 8 * this.plan.amp] : [f.left, cy(0) - low - 3 * this.plan.amp],
       panes: [0, 1, 2].map((i) => [cx(i), cy(i) + low + 6 * this.plan.amp]),
       // 臂环右侧、肌电线的下方
-      emg: f.wide ? [fx + fk * 2.66, Math.min(fy + fk * 2.9, f.floor - 26)] : [fx + fk * 2, f.floor - (tight ? 20 : 37)],
+      emg: f.wide ? [fx + fk * 2.66, Math.min(fy + fk * 2.9, f.floor - 26 * Math.max(1, this.plan.amp))] : [fx + fk * 2, f.floor - (tight ? 20 : 37)],
       tight,
     };
   }
@@ -489,7 +489,7 @@ export class HeroScene {
   }
 
   /** show：整体可见度；intro：入场进度 0…1；leave：向下一幕过渡 0…1 */
-  draw(o: { vp: Float32Array; res: [number, number]; dpr: number; inks: Inks; show: number; intro: number; leave: number }) {
+  draw(o: { vp: Float32Array; res: [number, number]; dpr: number; pen: number; inks: Inks; show: number; intro: number; leave: number }) {
     const p = this.plan,
       f = this.frame,
       k = p.amp,
@@ -520,7 +520,9 @@ export class HeroScene {
     this.pickBand(at).forEach((q, i) => aim(this.figure.onArm([q[0], q[1], q[2]], [q[3], q[4], q[5]]), i, this.band, this.bandN));
     const show = o.show * (1 - smooth(0, 0.5, o.leave));
     if (show < 0.01) return;
-    const common = { vp: o.vp, res: o.res, dpr: o.dpr, inks: o.inks, floor, px };
+    // 大窗口里线加粗，表面的线距也按同一倍数放宽，疏密不变
+    const z = o.pen / o.dpr;
+    const common = { vp: o.vp, res: o.res, dpr: o.dpr, pen: o.pen, inks: o.inks, floor, px: px * z };
     this.figure.draw({
       ...common,
       model: M,
@@ -532,14 +534,14 @@ export class HeroScene {
       flowA: s.flowA.x,
       band: s.bandA.x,
       show: show * smooth(0, 0.28, o.intro),
-      px: 1 / p.figure.k,
+      px: z / p.figure.k,
     });
     const rise = smooth(0.3, 0.6, o.intro) * show;
     if (rise > 0.01)
       this.panes.draw({
         vp: o.vp,
         inks: o.inks,
-        dpr: o.dpr,
+        pen: o.pen,
         time: this.time,
         show: rise,
         at: this.paneAt.map(([x, y, z]) => [x * far, y * far, z + back] as V3),

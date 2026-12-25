@@ -103,13 +103,12 @@ const count = (id: string) => outputs.filter((o) => o.data.researchArea === id).
       .stop { margin-right: -0.46em; }
     }
   }
-  /* 画面贴着窗口底边，高度约为行宽的 0.43。窗口高出来的部分七成留在标题上方、三成留在标题与画面之间，
-     大屏上文字也不会离画面太远 */
+  /* 画面贴着窗口底边，高度约为行宽的 0.43。窗口偏方、仍有富余高度时，标题上方与标题下方各留一半 */
   @media (min-width: 1024px) and (min-aspect-ratio: 11/10) {
     .stage {
       --measure: calc(min(100vw, 98rem) - 2 * clamp(1.25rem, 4.4vw, 4.5rem));
       --top: clamp(4.25rem, 9.6svh, 7.5rem);
-      padding-top: calc(var(--top) + 0.7 * max(0px, 100svh - 0.5342 * var(--measure) - 4.125rem - var(--top)));
+      padding-top: calc(var(--top) + 0.5 * max(0px, 100svh - 0.5342 * var(--measure) - 4.125rem - var(--top)));
     }
   }
 
