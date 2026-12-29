@@ -4,7 +4,7 @@ import FormField from '../components/FormField.astro';
 import Icon from '../components/Icon.astro';
 import Sealed from '../components/Sealed.astro';
 import { siteConfig } from '../config/site';
-import { activities, members, outputs, splitName, systems } from '../lib/content';
+import { activities, isPaper, members, outputs, splitName, systems } from '../lib/content';
 import { FORMS, type Kind } from '../lib/forms';
 
 const KINDS: { k: Kind; label: string }[] = [
@@ -36,6 +36,10 @@ const todo: { title: string; items: Todo[] }[] = [
       ...outputs.filter((o) => o.data.videoTitle && noVideo(o.data)).map((o) => ({ text: o.data.videoTitle!, href: `?type=output&id=${o.id}` })),
       ...activities.filter((a) => a.data.videoTitle && noVideo(a.data)).map((a) => ({ text: a.data.videoTitle!, href: `?type=activity&id=${a.id}` })),
     ],
+  },
+  {
+    title: '还没有摘要原文的论文',
+    items: outputs.filter((o) => isPaper(o.data.category) && !o.data.abstract).map((o) => ({ text: o.data.title, href: `?type=output&id=${o.id}` })),
   },
   {
     title: '还没有配图的成果',
@@ -116,7 +120,7 @@ const todo: { title: string; items: Todo[] }[] = [
 
   <section class="wrap pt-32 lg:pt-44" aria-labelledby="h-todo">
     <h2 id="h-todo" class="font-song mb-10 text-title">还缺这些资料</h2>
-    <div class="grid gap-x-10 gap-y-12 lg:grid-cols-3">
+    <div class="grid gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-4">
       {todo.map((t) => (
         <div>
           <h3 class="font-song text-head">{t.title}</h3>

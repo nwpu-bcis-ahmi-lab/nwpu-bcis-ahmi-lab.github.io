@@ -56,7 +56,8 @@ for (const e of parseBibtex(fs.readFileSync(input, 'utf8'))) {
     venue: venueOf(e),
     doi: e.fields.doi?.replace(/^https?:\/\/(dx\.)?doi\.org\//, ''),
     pdfUrl: /doi\.org/.test(e.fields.url ?? '') ? undefined : e.fields.url,
-    summary: '待补充摘要。',
+    abstract: e.fields.abstract,
+    summary: e.fields.abstract ? undefined : '待补充摘要。',
     bibtex: e.raw,
   };
   fs.writeFileSync(file, toMarkdown(data), 'utf8');

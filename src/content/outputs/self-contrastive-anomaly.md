@@ -20,9 +20,7 @@ venueShort: "IEEE TNSM"
 issue: "vol. 23, pp. 4699–4711"
 doi: "10.1109/TNSM.2026.3694683"
 cover: "oss:research/self-contrastive-anomaly.png"
-summary: "针对标签缺失、噪声较多的场景，提出自对比增强的弱监督异常检测框架 SEAD-Net，用数据增强与混合约束学习更稳健的样本特征。"
-highlights:
-  - "平均 AUC-ROC 比次优方法高 5.95%，平均 AUC-PR 高 16.28%"
+abstract: "Weakly supervised anomaly detection methods (WADMs) can effectively utilize incomplete label data to address the issue of imbalanced samples, thereby reducing the reliance on the quantity of labeled data and demonstrating superior anomaly detection capabilities in network and service management. However, when confronted with significant label noise and missing labels, existing WADMs still struggle to adequately extract the deep feature information of samples, leading to a decline in model performance. To tackle this challenge, we propose a self-contrastive enhanced weakly supervised anomaly detection framework, called SEAD-Net, which enhances the feature representation capability of data in the model’s feature space, thereby improving the accuracy and robustness of anomaly detection. Specifically, we first design a personalized data enhancement module that augments data representation by applying various transformations to the raw data. Subsequently, a self-contrastive enhanced learning module is introduced to impose hybrid constraints on the augmented samples, constructing the overall distribution structure while learning deep sample feature spaces under complex scenario disturbances. Finally, we extract contrastive enhancement features within the deep sample feature space and perform probabilistic generation to enable effective decision-making via an anomaly probability generation module. Experimental results on a series of public benchmark datasets demonstrate that our SEAD-Net outperforms the second-best WADM by 5.95% in average AUC-ROC and 16.28% in average AUC-PR."
 bibtex: |
   @article{selfcontrastiveanomaly2026,
     title={{Self-Contrastive Learning to Boost Weakly Supervised Anomaly Detection}},

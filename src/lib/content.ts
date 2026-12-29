@@ -6,13 +6,14 @@ export type Output = CollectionEntry<'outputs'>['data'];
 export type System = CollectionEntry<'showcase'>['data'];
 export type Activity = CollectionEntry<'activities'>['data'];
 
-// 先按身份，再按 order、入组年份，最后按拼音；不填 order 的新成员会排在同一身份的末尾
+// 先按身份，再按 order、入组年份；同一级里有照片的排在前面，最后按拼音。不填 order 的新成员会排在同一身份的末尾
 const RANK = ['pi', 'faculty', 'postdoc', 'phd', 'master', 'alumni'];
 export const members = (await getCollection('members')).sort(
   (a, b) =>
     RANK.indexOf(a.data.role) - RANK.indexOf(b.data.role) ||
     a.data.order - b.data.order ||
     a.data.enrollmentYear - b.data.enrollmentYear ||
+    Number(!a.data.avatar) - Number(!b.data.avatar) ||
     a.data.memberId.localeCompare(b.data.memberId),
 );
 /** 只知道年或年月时补成完整日期：只有年份的排在当年末尾，只有年月的取月中；没有日期的排在最后 */

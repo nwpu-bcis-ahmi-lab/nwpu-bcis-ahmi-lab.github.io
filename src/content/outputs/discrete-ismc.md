@@ -16,9 +16,7 @@ venueShort: "IEEE RCAR 2020"
 issue: "pp. 239–244"
 doi: "10.1109/RCAR49640.2020.9303295"
 cover: "oss:research/discrete-ismc.png"
-summary: "设计离散时间积分滑模控制器，消除趋近阶段，在扰动下比 PID 更准确地跟踪期望速度。"
-highlights:
-  - "半实物仿真表明，不同扰动条件下的速度跟踪性能优于 PID 控制"
+abstract: "In this paper, a discrete-time integral sliding mode control algorithm, DISMC in short, is designed for robust control of brain-controlled mobile robot systems. A novel discrete-time integral sliding manifold with elimination of the reaching phase for sliding mode is employed to track the desired velocities while compensating for the disturbances and uncertainties. Semi-physical simulation results show the effectiveness and robustness of the proposed DISMC. It is also shown that the proposed controller can achieve better tracking performance compared to the PID control under different disturbance conditions."
 bibtex: |
   @inproceedings{discreteismc2020,
     title={{Discrete-Time Integral Sliding Mode Control for Brain-Controlled Mobile Robots}},

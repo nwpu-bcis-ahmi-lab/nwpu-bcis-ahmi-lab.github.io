@@ -19,6 +19,8 @@ export interface Field {
   /** 仅在该成果类别下出现 */
   only?: 'paper' | 'ip';
   rows?: number;
+  /** 列表项也可以用分号隔开（要点里会出现分号，所以只给研究方向开） */
+  semicolon?: boolean;
   folder?: string;
 }
 export interface Group { title: string; fields: Field[] }
@@ -46,14 +48,14 @@ export const FORMS: Record<Kind, Group[]> = {
       title: '研究',
       fields: [
         { k: 'bioSummary', label: '一句话简介', type: 'area', span: 12, rows: 2, hint: '显示在团队页与主页顶部' },
-        { k: 'researchInterests', label: '研究方向', type: 'lines', span: 12, rows: 3, hint: '每行一个' },
+        { k: 'researchInterests', label: '研究方向', type: 'lines', span: 12, rows: 3, semicolon: true, hint: '每行一个，或用分号隔开；团队页显示前三个' },
         { k: 'body', label: '主页正文', type: 'body', span: 12, rows: 7, hint: '支持 Markdown，小标题用 ### 开头' },
       ],
     },
     {
       title: '经历与荣誉',
       fields: [
-        { k: 'education', label: '经历', type: 'rows', span: 12, cols: [{ k: 'period', label: '起止时间' }, { k: 'institution', label: '学校或单位', wide: true }, { k: 'degree', label: '专业与学位', wide: true }] },
+        { k: 'education', label: '经历', type: 'rows', span: 12, hint: '最近的写在最前，时间如 2022.09 – 2026.06、2026.09 至今', cols: [{ k: 'period', label: '起止时间' }, { k: 'institution', label: '学校或单位', wide: true }, { k: 'degree', label: '专业与学位', wide: true }] },
         { k: 'honors', label: '荣誉', type: 'rows', span: 12, cols: [{ k: 'year', label: '年份' }, { k: 'title', label: '名称', wide: true }] },
       ],
     },
@@ -62,9 +64,9 @@ export const FORMS: Record<Kind, Group[]> = {
       fields: [
         { k: 'email', label: '邮箱', type: 'email', span: 6 },
         { k: 'office', label: '办公室', type: 'text', span: 6 },
-        { k: 'links.scholar', label: 'Google Scholar', type: 'url', span: 6 },
-        { k: 'links.orcid', label: 'ORCID', type: 'url', span: 6 },
-        { k: 'links.github', label: 'GitHub', type: 'url', span: 6 },
+        { k: 'links.scholar', label: 'Google Scholar', type: 'url', span: 6, placeholder: 'https://scholar.google.com/citations?user=…', hint: '个人学术主页的网址' },
+        { k: 'links.orcid', label: 'ORCID', type: 'text', span: 6, placeholder: '0000-0000-0000-0000', hint: '编号或完整网址' },
+        { k: 'links.github', label: 'GitHub', type: 'text', span: 6, hint: '用户名或完整网址' },
         { k: 'links.website', label: '个人网站', type: 'url', span: 6 },
       ],
     },
@@ -105,8 +107,9 @@ export const FORMS: Record<Kind, Group[]> = {
     {
       title: '内容',
       fields: [
-        { k: 'summary', label: '摘要', type: 'area', required: true, span: 12, rows: 4 },
-        { k: 'highlights', label: '要点', type: 'lines', span: 12, rows: 3, hint: '每行一条' },
+        { k: 'abstract', label: '摘要', type: 'area', required: true, span: 12, rows: 9, only: 'paper', hint: '粘贴论文里的摘要原文' },
+        { k: 'summary', label: '内容简介', type: 'area', required: true, span: 12, rows: 4, only: 'ip' },
+        { k: 'highlights', label: '要点', type: 'lines', span: 12, rows: 3, only: 'ip', hint: '每行一条' },
         { k: 'cover', label: '配图', type: 'photo', span: 12, folder: 'outputs', hint: '论文架构图或界面截图' },
         { k: 'videoBvid', label: 'B 站 BV 号', type: 'text', span: 4, placeholder: 'BV1xx411c7mD', hint: '填写后自动出现播放按钮' },
         { k: 'videoTitle', label: '视频标题', type: 'text', span: 8 },

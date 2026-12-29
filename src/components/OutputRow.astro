@@ -19,7 +19,7 @@ const cat = CATEGORY[item.category];
 const mine = highlight ? item.authors.find((a) => a.memberId === highlight) : undefined;
 const paper = isPaper(item.category);
 const source = paper ? item.venueShort || item.subType : cat.label;
-/** 论文里的结构图是白底线稿，缩略图里完整显示，不裁切 */
+/** 论文里的结构图是白底线稿，按原比例完整显示，衬板贴着图走；点开看大图 */
 const figure = Boolean(item.cover?.startsWith('oss:research/') && item.cover.endsWith('.png'));
 const marks = [
   ...item.indexing,
@@ -43,14 +43,14 @@ const search = [
   data-authors={item.authors.map((a) => a.memberId).filter(Boolean).join(',')}
   data-search={search}
 >
-  <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 lg:col-span-3 lg:block">
+  <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 lg:col-span-2 lg:block">
     <p class="text-[1.0625rem] leading-snug text-ink">{source}</p>
     {item.date && <p class="font-mono text-tag text-faint lg:mt-1.5"><time datetime={item.date}>{ym(item.date)}</time></p>}
     {marks.length > 0 && <p class="text-tag text-mute lg:mt-3">{marks.join(' · ')}</p>}
     {mine?.role && <p class="text-tag text-pos lg:mt-3">本人：{mine.role}</p>}
   </div>
 
-  <div class:list={['min-w-0', item.cover ? 'lg:col-span-7' : 'lg:col-span-9']}>
+  <div class:list={['min-w-0', item.cover ? 'lg:col-span-6' : 'lg:col-span-10']}>
     <Heading class="font-song max-w-[46rem] text-head text-ink"><Phrase text={item.title} /></Heading>
     {item.enTitle && <p lang="en" class="mt-2 max-w-[46rem] text-note text-faint">{item.enTitle}</p>}
 
@@ -67,10 +67,10 @@ const search = [
       <summary class="inline-flex items-center gap-2 text-note text-ink transition-colors hover:text-pos">
         <Icon name="plus" class="h-4 w-4 group-open/d:hidden" />
         <Icon name="minus" class="hidden h-4 w-4 group-open/d:block" />
-        内容简介
+        {item.abstract ? '摘要' : '内容简介'}
       </summary>
       <div class="max-w-prose pb-2 pt-4 text-note text-mute">
-        <p>{item.summary}</p>
+        {item.abstract ? <p lang={/[一-鿿]/.test(item.abstract) ? undefined : 'en'}>{item.abstract}</p> : <p>{item.summary}</p>}
         {item.highlights.length > 0 && (
           <ul class="mt-4 space-y-2">
             {item.highlights.map((h) => <li class="relative pl-5 before:absolute before:left-0 before:top-[0.72em] before:h-px before:w-2.5 before:bg-pos">{h}</li>)}
@@ -92,8 +92,8 @@ const search = [
   </div>
 
   {item.cover && (
-    <a href={fullSize(item.cover)} data-lightbox data-caption={item.title} class:list={['hidden self-start overflow-hidden rounded-[3px] lg:col-span-2 lg:block', figure ? 'plate' : 'photo']} aria-label={`查看配图：${item.title}`}>
-      <Media src={item.cover} alt="" sizes="260px" class:list={['aspect-[4/3] w-full', figure ? 'object-contain p-2.5' : 'object-cover']} />
+    <a href={fullSize(item.cover)} data-lightbox data-caption={item.title} class:list={['hidden self-start overflow-hidden rounded-[3px] lg:col-span-4 lg:block', figure ? 'plate p-3' : 'photo']} aria-label={`查看配图：${item.title}`}>
+      <Media src={item.cover} alt="" sizes="(min-width: 1024px) 31vw, 100vw" class={figure ? 'max-h-[17rem] w-full object-contain' : 'aspect-[3/2] w-full object-cover'} />
     </a>
   )}
 </article>

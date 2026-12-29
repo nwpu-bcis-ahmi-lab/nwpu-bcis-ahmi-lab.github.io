@@ -20,10 +20,7 @@ venueShort: "RAITS 2026"
 issue: "pp. 1–6"
 doi: "10.1109/RAITS68656.2026.11580270"
 cover: "oss:research/double-power-smc.png"
-summary: "针对多机器人编队控制中适应性有限、抗扰能力弱、稳定性不足的问题，提出双幂次滑模协同控制：基于虚拟领航—跟随法建立运动学模型，设计滑模面与双幂次趋近律控制器，并用 Lyapunov 方法证明跟踪误差与编队误差在有限时间内收敛。"
-highlights:
-  - "三角形与同心圆编队仿真中，有限时间内实现高精度轨迹跟踪与编队保持"
-  - "有效抑制滑模抖振，改善动态响应，增强鲁棒性"
+abstract: "To address limited adaptability, weak disturbance rejection and insufficient stability in multi-robot formation control, we propose a dual-power sliding-mode (DPSM) cooperative control strategy. A kinematic model is constructed based on the virtual leader-follower approach, and a sliding surface along with a double-power reaching law controller is designed to achieve stable cooperative control under various motion constraints. A rigorous Lyapunov stability analysis proves finite-time convergence of the tracking and formation errors. Simulation experiments on triangular and concentric circular formations demonstrate that the proposed control strategy enables high-precision trajectory tracking and stable formation maintenance within finite time. Moreover, it effectively suppresses chattering in the sliding mode, improves the system’s dynamic response, and enhances robustness. The methods provide valuable insights for achieving reliable and efficient cooperative control of multi-robot systems."
 bibtex: |
   @inproceedings{doublepowersmc2026,
     title={{Double-Power Sliding Mode Driven Cooperative Control for Multi-Robot Systems}},

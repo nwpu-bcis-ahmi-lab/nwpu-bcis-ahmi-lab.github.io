@@ -39,8 +39,9 @@ const members = defineCollection({
     links: z
       .object({
         scholar: z.string().optional(),
-        github: z.string().optional(),
-        orcid: z.string().optional(),
+        // GitHub 只填用户名、ORCID 只填 16 位编号也可以
+        github: z.string().transform((v) => (/^https?:/.test(v) ? v : `https://github.com/${v.replace(/^@/, '')}`)).optional(),
+        orcid: z.string().transform((v) => (/^https?:/.test(v) ? v : `https://orcid.org/${v}`)).optional(),
         website: z.string().optional(),
       })
       .default({}),
@@ -94,7 +95,10 @@ const outputs = defineCollection({
     videoUrl: z.string().optional(),
     videoBvid: z.string().optional(),
     videoTitle: z.string().optional(),
-    summary: z.string(),
+    /** 论文的摘要原文，逐字照录 */
+    abstract: z.string().optional(),
+    /** 专利与软著的内容简介；论文还没有录入摘要时，也先显示它 */
+    summary: z.string().default(''),
     highlights: z.array(z.string()).default([]),
   }),
 });

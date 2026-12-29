@@ -5,7 +5,8 @@
 /* ---------- 字体 ----------
    Lab Song：思源宋体 Regular（OFL），构建时自动裁剪到页面实际用到的字形。
    B612：空客为驾驶舱显示屏定制的开源字体（OFL）。unicode-range 排除了中文引号、
-   破折号、省略号与间隔号，让它们回到中文字体，保持全角。 */
+   破折号、省略号与间隔号，让它们回到中文字体，保持全角；也排除了圆括号，
+   B612 的圆括号画得近似方括号，摘要里的 (EEG) 会被误读成 [EEG]。 */
 @font-face {
   font-family: 'Lab Song';
   src: url('../assets/fonts/LabSong.woff2') format('woff2');
@@ -24,14 +25,14 @@
   src: url('@fontsource/b612/files/b612-latin-400-normal.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
-  unicode-range: U+0020-007E, U+00A0-00B6, U+00B8-00FF, U+0131, U+2013, U+2212;
+  unicode-range: U+0020-0027, U+002A-007E, U+00A0-00B6, U+00B8-00FF, U+0131, U+2013, U+2212;
 }
 @font-face {
   font-family: 'B612';
   src: url('@fontsource/b612/files/b612-latin-700-normal.woff2') format('woff2');
   font-weight: 700;
   font-display: swap;
-  unicode-range: U+0020-007E, U+00A0-00B6, U+00B8-00FF, U+0131, U+2013, U+2212;
+  unicode-range: U+0020-0027, U+002A-007E, U+00A0-00B6, U+00B8-00FF, U+0131, U+2013, U+2212;
 }
 @font-face {
   font-family: 'B612 Mono';
@@ -164,8 +165,9 @@
 .dark .face { background: rgb(236 233 234); } /* 接近中性的亮底，肤色才不会发灰 */
 .face img { mix-blend-mode: multiply; }
 
-/* 论文配图是白底线稿，配一块与底色一致的衬板，深色主题下略微压暗 */
-.plate { background: #f4f7fa; }
+/* 论文配图是白底线稿，配一块与底色一致的衬板，正片叠底让图的白底融进去；深色主题下略微压暗 */
+.plate { background: #f4f7fa; isolation: isolate; }
+.plate img { mix-blend-mode: multiply; }
 .dark .plate { filter: brightness(0.88); }
 
 trace-rule { display: block; position: relative; height: 1px; background: var(--rule); }

@@ -19,9 +19,7 @@ venueShort: "IEEE SMC 2017"
 issue: "pp. 3184–3188"
 doi: "10.1109/SMC.2017.8123118"
 cover: "oss:research/mpc-mobile-robot.png"
-summary: "把跟随用户意图与保证安全写进同一个优化问题，在安全的前提下让用户尽量掌控机器人。"
-highlights:
-  - "实验表明，该辅助控制器提升了脑控移动机器人（仿真）的控制性能，并保证其安全"
+abstract: "The control performance and safety of current brain-controlled mobile robots are limited. To address this problem, in this paper, we design an assistive controller based on the model predictive control method. The proposed controller fuses tracking user intention and guaranteeing safety of brain-controlled mobile robots into an optimization problem. In this way, the proposed controller can make users control a brain-controlled mobile robot as much as possible given the mobile robot is safe. The experimental results show that the proposed controller can improve the control performance of the brain-controlled simulated mobile robot and guarantee its safety."
 bibtex: |
   @inproceedings{mpcmobilerobot2017,
     title={{Model Predictive Control for a Brain-Controlled Mobile Robot}},

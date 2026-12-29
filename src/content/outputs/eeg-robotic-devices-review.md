@@ -17,7 +17,7 @@ venue: "IEEE/ASME International Conference on Advanced Intelligent Mechatronics 
 venueShort: "AIM 2022"
 issue: "pp. 599–606"
 doi: "10.1109/AIM52237.2022.9863374"
-summary: "比较近五年 22 项代表性研究中的人机交互方式与控制策略，涵盖移动机器人、轮椅与外骨骼。"
+abstract: "In recent years, intelligent external devices (such as mobile robots, wheelchairs, and robotic arm exoskeletons) driven by brain computer interfaces (BCIs) have increasingly appeared in people's field of vision and have gradually expanded from helping end users with disabilities to assist normal human beings. This review focuses on the comparison of latest brain-device interaction methods and common control strategies based on 22 published representative studies in IEEE during the last 5 years. Corresponding approaches of electroencephalography (EEG) signal preprocessing, feature extraction, and classification are summarized. Moreover, the review concludes the challenges and the future directions of current brain-controlled intelligent devices."
 bibtex: |
   @inproceedings{eegroboticdevicesreview2022,
     title={{Review of Latest Noninvasive EEG-Based Robotic Devices}},

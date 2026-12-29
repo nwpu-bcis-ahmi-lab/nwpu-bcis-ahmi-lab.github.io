@@ -23,7 +23,7 @@ const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = root) =>
 /** 输出时的字段顺序，与 src/content.config.ts 保持一致 */
 const ORDER: Record<Kind, string[]> = {
   member: ['memberId', 'name', 'enName', 'role', 'title', 'enrollmentYear', 'graduationYear', 'destination', 'order', 'avatar', 'researchInterests', 'bioSummary', 'email', 'office', 'education', 'honors', 'links'],
-  output: ['outputId', 'title', 'enTitle', 'category', 'subType', 'year', 'date', 'researchArea', 'featured', 'authors', 'venue', 'venueShort', 'issue', 'indexing', 'doi', 'pdfUrl', 'pdfNote', 'arxiv', 'codeUrl', 'projectUrl', 'codeNumber', 'certificateNumber', 'legalStatus', 'version', 'cover', 'videoUrl', 'videoBvid', 'videoTitle', 'summary', 'highlights', 'bibtex'],
+  output: ['outputId', 'title', 'enTitle', 'category', 'subType', 'year', 'date', 'researchArea', 'featured', 'authors', 'venue', 'venueShort', 'issue', 'indexing', 'doi', 'pdfUrl', 'pdfNote', 'arxiv', 'codeUrl', 'projectUrl', 'codeNumber', 'certificateNumber', 'legalStatus', 'version', 'cover', 'videoUrl', 'videoBvid', 'videoTitle', 'abstract', 'summary', 'highlights', 'bibtex'],
   activity: ['activityId', 'title', 'category', 'date', 'year', 'location', 'eventBadge', 'featured', 'summary', 'cover', 'gallery', 'videoUrl', 'videoBvid', 'videoTitle', 'participants'],
 };
 
@@ -153,7 +153,7 @@ function collect(): { data: Data; body: string } {
         set(data, f.k, el!.value ? Number(el!.value) : undefined);
         break;
       case 'lines':
-        set(data, f.k, split(el!.value, /\n/));
+        set(data, f.k, split(el!.value, f.semicolon ? /[\n;；]/ : /\n/));
         break;
       case 'comma':
         set(data, f.k, split(el!.value, /[,，]/));
@@ -233,6 +233,10 @@ function check(data: Data): string[] {
   else if (id && store[kind].some((e) => e.data[key] === id && e.file !== base[kind]?.file))
     errs.push(`ID “${id}” 已被使用，请换一个，或先从右上角载入该条目再修改`);
   if (data.date && !/^\d{4}(-\d{2}){0,2}$/.test(data.date)) errs.push('日期请写成 2026-04-12、2026-04 或 2026');
+  for (const [k, label] of [['scholar', 'Google Scholar'], ['website', '个人网站']])
+    if (data.links?.[k] && !/^https?:\/\/\S+\.\S+$/.test(data.links[k])) errs.push(`${label} 请填写以 https:// 开头的完整网址`);
+  if (/[@\s]/.test((data.links?.github ?? '').replace(/^@/, ''))) errs.push('GitHub 请填写用户名或完整网址，不要填邮箱');
+  if (data.links?.orcid && !/^(https?:\/\/orcid\.org\/)?(\d{4}-){3}\d{3}[\dX]$/.test(data.links.orcid)) errs.push('ORCID 应为 16 位编号，例如 0000-0002-1825-0097');
   if (data.videoBvid && !/^BV[0-9A-Za-z]{10}$/.test(data.videoBvid)) errs.push('BV 号格式不对，应为 BV 开头的 12 位字符');
   return errs;
 }
@@ -411,6 +415,7 @@ $('[data-bib]').addEventListener('click', () => {
   else if (value('title') !== e.fields.title) put('enTitle', e.fields.title);
   put('venue', venueOf(e));
   put('doi', e.fields.doi?.replace(/^https?:\/\/(dx\.)?doi\.org\//, ''));
+  put('abstract', e.fields.abstract);
   if (!/doi\.org/.test(e.fields.url ?? '')) put('pdfUrl', e.fields.url);
   if (!value('date')) put('date', year);
   if (!value('outputId')) put('outputId', `paper-${year}-${slug(e.key)}`);
@@ -424,7 +429,7 @@ $('[data-bib]').addEventListener('click', () => {
     addRow(list, { memberId: m?.data.memberId, name, role: i === 0 ? '第一作者' : '' });
   });
   render();
-  notify(`已填入，匹配到 ${matched} 位组内作者。请补充摘要、日期与通讯作者`);
+  notify(`已填入，匹配到 ${matched} 位组内作者。请补充${e.fields.abstract ? '' : '摘要、'}日期与通讯作者`);
 });
 
 function save(blob: Blob, name: string) {
